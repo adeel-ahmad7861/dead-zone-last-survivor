@@ -148,10 +148,10 @@ export class MissionAtmosphere {
 
     // Ground tint overlay
     const om = new THREE.MeshBasicMaterial({ color: theme.groundTint, transparent: true, opacity: theme.groundTintOpacity, depthWrite: false, blending: THREE.MultiplyBlending, premultipliedAlpha: true });
-    const og = new THREE.PlaneGeometry(116, 116);
+    const og = new THREE.PlaneGeometry(264, 264);
     og.rotateX(-Math.PI * 0.5);
     this.overlay = new THREE.Mesh(og, om);
-    this.overlay.position.y = 0.03;
+    this.overlay.position.y = 0.025;
     this.overlay.renderOrder = 1;
     this.disposables.push(om, og);
 

@@ -360,10 +360,25 @@ export class ZombieRig {
     if (!this.mixamo || this.mixamoClip === key) return;
     const next = this.mixamo.actions[key];
     if (!next) return;
-    if (this.mixamoClip) {
-      this.mixamo.actions[this.mixamoClip]?.fadeOut(0.2);
+    const prev = this.mixamoClip ? this.mixamo.actions[this.mixamoClip] : undefined;
+    // Stop any third stray action that might still be fading
+    for (const [k, act] of Object.entries(this.mixamo.actions)) {
+      if (act && k !== key && k !== this.mixamoClip) {
+        act.stop();
+      }
     }
-    next.reset().fadeIn(0.2).play();
+    next.enabled = true;
+    next.setEffectiveTimeScale(1);
+    next.setEffectiveWeight(1);
+    next.reset();
+    if (key === 'walk' || key === 'run' || key === 'idle') {
+      // Offset loop start so hordes don't step in robotic unison
+      next.time = (Math.abs(this.locoPhase) % 1) * next.getClip().duration;
+    }
+    next.play();
+    if (prev && prev !== next) {
+      prev.crossFadeTo(next, 0.16, false);
+    }
     this.mixamoClip = key;
   }
 
@@ -846,20 +861,25 @@ export class ZombieRig {
     if (this.mixamo) {
       const speed = THREE.MathUtils.clamp(params.speedNormalized, 0, 1.5);
       const windup = params.telegraphWindup ?? 0;
+      const isFastType = this.type === 'runner' || this.type === 'mutant';
+
       if (params.attackProgress > 0.04 || windup > 0.05) {
         this.playMixamoClip('attack');
-      } else if (
-        speed > 0.75 ||
-        ((this.type === 'runner' || this.type === 'mutant') && speed > 0.25)
-      ) {
-        this.playMixamoClip('run');
-      } else if (speed > 0.12) {
-        this.playMixamoClip('walk');
+        this.mixamo.mixer.update(dt * 1.15);
+      } else if (speed > 0.08) {
+        if (isFastType || speed > 1.05) {
+          this.playMixamoClip('run');
+          this.mixamo.mixer.update(dt * Math.max(0.95, speed * 1.25));
+        } else {
+          // zombie_walk.fbx is a 4.0s slow stride; speed up timeScale so feet match ground speed (no ice-skating)
+          this.playMixamoClip('walk');
+          const walkRate = this.type === 'tank' ? Math.max(1.25, speed * 1.75) : Math.max(1.65, speed * 2.35);
+          this.mixamo.mixer.update(dt * walkRate);
+        }
       } else {
         this.playMixamoClip('idle');
+        this.mixamo.mixer.update(dt);
       }
-      const rate = this.type === 'runner' ? 1.3 : this.type === 'tank' ? 0.85 : 1.0;
-      this.mixamo.mixer.update(dt * rate);
       return;
     }
 

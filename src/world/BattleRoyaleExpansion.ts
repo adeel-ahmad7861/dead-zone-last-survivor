@@ -115,20 +115,20 @@ export class BattleRoyaleExpansion {
     addPatch(-88, 88, 74, 74, 0x3e3730, 0.94);  // SW Industrial ruins dirt
     addPatch(88, 88, 76, 76, 0x2c362e, 0.92);   // SE Riverside bank
 
-    // Extended North-South & East-West highways out to +/- 122m
-    const roadMat = this.forge.getAsphaltMaterial(1, 24, true);
-    const roadNS = new THREE.Mesh(new THREE.PlaneGeometry(15.5, 244), roadMat);
-    roadNS.rotation.x = -Math.PI * 0.5;
-    roadNS.position.y = 0.004;
-    roadNS.receiveShadow = true;
-    this.group.add(roadNS);
-
-    const roadEW = new THREE.Mesh(new THREE.PlaneGeometry(15.5, 244), roadMat);
-    roadEW.rotation.x = -Math.PI * 0.5;
-    roadEW.rotation.y = Math.PI * 0.5;
-    roadEW.position.y = 0.006;
-    roadEW.receiveShadow = true;
-    this.group.add(roadEW);
+    // Extended North-South & East-West highways ONLY outside central city (+/-52m..122m) to prevent Z-fighting
+    const roadMat = this.forge.getAsphaltMaterial(1, 8, true);
+    const addHighwayStub = (x: number, z: number, w: number, d: number, rotY = 0) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), roadMat);
+      m.rotation.x = -Math.PI * 0.5;
+      m.rotation.y = rotY;
+      m.position.set(x, 0.012, z);
+      m.receiveShadow = true;
+      this.group.add(m);
+    };
+    addHighwayStub(0, -87, 15.5, 70, 0);
+    addHighwayStub(0, 87, 15.5, 70, 0);
+    addHighwayStub(-87, 0, 15.5, 70, Math.PI * 0.5);
+    addHighwayStub(87, 0, 15.5, 70, Math.PI * 0.5);
   }
 
   private buildOuterPerimeterWalls(): void {
@@ -211,8 +211,8 @@ export class BattleRoyaleExpansion {
     const brickMat = this.forge.getBrickMaterial(3, 2);
     const floorMat = this.forge.getSidewalkMaterial(4, 4);
 
-    // 1. Central City Safe-House (SW inner quadrant, player can enter right away)
-    this.buildEnterableStructure(-23, 23, 10, 10, 4.2, brickMat, floorMat);
+    // 1. South Boulevard Tactical Safe-House (clear of central city buildings, zero overlap!)
+    this.buildEnterableStructure(18, 68, 10, 10, 4.2, brickMat, floorMat);
     // 2. Military Command Bunker (NW Military Base)
     this.buildEnterableStructure(-82, -80, 14, 10, 4.4, concreteMat, floorMat);
     // 3. Industrial Warehouse (SW Ruins)
