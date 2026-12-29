@@ -312,21 +312,39 @@ export class ZombieRig {
   }
 
   private loadMixamoZombie(): void {
-    const tintMap: Partial<Record<EnemyType, { tint: number; emissive?: number }>> = {
-      walker: { tint: 0x6f7f67 },
-      runner: { tint: 0x7d3a3a, emissive: 0x440808 },
-      tank: { tint: 0x3b4858 },
-      exploder: { tint: 0x5da832, emissive: 0x39ff14 },
-      mutant: { tint: 0x5c426e, emissive: 0x26aa32 },
-      boss_warden: { tint: 0x2c3440, emissive: 0x551212 },
-      boss_matriarch: { tint: 0x451c2e, emissive: 0x881444 },
+    const tintMap: Partial<Record<EnemyType, { tint: number; emissive?: number; eye: number }>> = {
+      walker: { tint: 0x6f8264, emissive: 0x1a2614, eye: 0xff2a22 },
+      runner: { tint: 0x8a3430, emissive: 0x4a0c08, eye: 0xff3b22 },
+      tank: { tint: 0x4b535c, emissive: 0x1a1414, eye: 0xff5522 },
+      exploder: { tint: 0x5ca828, emissive: 0x39ff14, eye: 0x8cff3a },
+      mutant: { tint: 0x644075, emissive: 0x34cc3a, eye: 0x7dff3a },
+      boss_warden: { tint: 0x3a3236, emissive: 0x661212, eye: 0xff2211 },
+      boss_matriarch: { tint: 0x541e36, emissive: 0x991444, eye: 0xff44aa },
     };
-    const cfg = tintMap[this.type] ?? { tint: 0x6f7f67 };
+    const cfg = tintMap[this.type] ?? { tint: 0x6f8264, eye: 0xff2a22 };
     void ModelCache.loadMixamoBundle().then((bundle) => {
       if (!bundle) return;
       this.mixamo = ModelCache.instantiateMixamo(bundle, 1.74, cfg.tint, cfg.emissive);
       this.scaleGroup.add(this.mixamo.group);
       this.hipsGroup.visible = false;
+
+      // Attach glowing zombie eyes to head bone so zombies are instantly recognizable from afar
+      let headBone: THREE.Object3D | null = null;
+      this.mixamo.group.traverse((o) => {
+        if (!headBone && o.name.toLowerCase().includes('head') && !o.name.toLowerCase().includes('top')) {
+          headBone = o;
+        }
+      });
+      if (headBone) {
+        const eyeMat = new THREE.MeshBasicMaterial({ color: cfg.eye });
+        const eyeGeo = new THREE.SphereGeometry(2.4, 6, 6);
+        const lEye = new THREE.Mesh(eyeGeo, eyeMat);
+        lEye.position.set(-3.2, 10, 9.5);
+        const rEye = new THREE.Mesh(eyeGeo, eyeMat);
+        rEye.position.set(3.2, 10, 9.5);
+        (headBone as THREE.Object3D).add(lEye, rEye);
+      }
+
       this.playMixamoClip('idle');
     });
   }

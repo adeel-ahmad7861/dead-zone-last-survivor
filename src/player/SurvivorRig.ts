@@ -174,7 +174,6 @@ export class SurvivorRig {
     this.setSkin(initialSkin);
     this.setActiveWeapon(initialWeapon);
     this.resetPose();
-    this.loadMixamoPlayer();
   }
 
   private loadMixamoPlayer(): void {

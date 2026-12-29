@@ -377,26 +377,25 @@ export class BattleRoyaleExpansion {
   private buildInstancedGrassAndDebris(): void {
     const rng = seededRng(9001);
 
-    // 1. Instanced Grass Tufts (1 draw call for 420 tufts)
-    const grassCount = 420;
-    const grassGeo = new THREE.ConeGeometry(0.32, 0.65, 5);
+    // 1. Instanced Forest Grass Blades (strictly inside NE forest earth — never on city concrete!)
+    const grassCount = 320;
+    const grassGeo = new THREE.PlaneGeometry(0.55, 0.55);
     const grassMat = new THREE.MeshStandardMaterial({
-      color: 0x3b542b,
+      color: 0x2d4421,
       roughness: 0.95,
-      metalness: 0.02,
+      metalness: 0.0,
+      side: THREE.DoubleSide,
     });
     const grass = new THREE.InstancedMesh(grassGeo, grassMat, grassCount);
     const dummy = new THREE.Object3D();
     let gPlaced = 0;
-    for (let i = 0; i < 800 && gPlaced < grassCount; i++) {
-      const x = (rng() - 0.5) * 230;
-      const z = (rng() - 0.5) * 230;
-      // Keep asphalt avenues and central plaza clean
-      if (Math.abs(x) < 10 || Math.abs(z) < 10) continue;
-      if (Math.hypot(x, z) < 18) continue;
-      const s = 0.6 + rng() * 0.9;
-      dummy.position.set(x, 0.28 * s, z);
-      dummy.rotation.set((rng() - 0.5) * 0.25, rng() * Math.PI * 2, (rng() - 0.5) * 0.25);
+    for (let i = 0; i < 600 && gPlaced < grassCount; i++) {
+      // Only inside NE Forest biome (x: 58..118, z: -118..-58)
+      const x = 58 + rng() * 60;
+      const z = -(58 + rng() * 60);
+      const s = 0.65 + rng() * 0.8;
+      dummy.position.set(x, 0.25 * s, z);
+      dummy.rotation.set(0, rng() * Math.PI * 2, 0);
       dummy.scale.set(s, s, s);
       dummy.updateMatrix();
       grass.setMatrixAt(gPlaced++, dummy.matrix);

@@ -147,11 +147,16 @@ class ModelCacheImpl {
           const cm = m.clone();
           if (cm instanceof THREE.MeshStandardMaterial || cm instanceof THREE.MeshPhongMaterial) {
             if (tintHex !== undefined) {
-              cm.color.lerp(new THREE.Color(tintHex), 0.55);
+              // Strongly recolor zombie mesh so it looks unmistakably undead (not a dark blue soldier)
+              cm.color.setHex(tintHex);
+              if ('map' in cm) cm.map = null;
+              if ('roughness' in cm) cm.roughness = 0.85;
+              if ('metalness' in cm) cm.metalness = 0.08;
+              cm.needsUpdate = true;
             }
             if (emissiveHex !== undefined && 'emissive' in cm) {
               cm.emissive.setHex(emissiveHex);
-              cm.emissiveIntensity = 0.28;
+              cm.emissiveIntensity = 0.45;
             }
             if (cm instanceof THREE.MeshStandardMaterial) {
               materials.push(cm);
