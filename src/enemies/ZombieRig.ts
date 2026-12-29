@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { EnemyType } from '../types/contracts';
-import { ModelCache } from '../graphics/ModelCache';
+import { ModelCache, type MixamoClipKey, type MixamoInstance } from '../graphics/ModelCache';
 import { PBRTextureForge } from '../graphics/PBRTextureForge';
 
 export interface EnemyArchetypeVisualSpec {
@@ -237,6 +237,10 @@ export class ZombieRig {
   private dragonFireLight: THREE.PointLight | null = null;
   private visualElevation = 0;
 
+  // Optional Mixamo FBX skeletal rig for zombies & humanoid bosses
+  private mixamo: MixamoInstance | null = null;
+  private mixamoClip: MixamoClipKey | null = null;
+
   private readonly pulsingNodes: THREE.Object3D[] = [];
   private pulseMaterial: THREE.MeshStandardMaterial | null = null;
   private locoPhase = 0;
@@ -261,7 +265,10 @@ export class ZombieRig {
   }
 
   private loadBossGLBIfApplicable(): void {
-    if (this.type !== 'boss_zero' && this.type !== 'boss_colossus') return;
+    if (this.type !== 'boss_zero' && this.type !== 'boss_colossus') {
+      this.loadMixamoZombie();
+      return;
+    }
     const url = this.type === 'boss_zero' ? '/models/dragon.glb' : '/models/demon_king.glb';
     const targetH = this.type === 'boss_zero' ? 2.6 : 2.15;
     void ModelCache.load(url).then((entry) => {
@@ -302,6 +309,37 @@ export class ZombieRig {
         model.add(aura);
       }
     });
+  }
+
+  private loadMixamoZombie(): void {
+    const tintMap: Partial<Record<EnemyType, { tint: number; emissive?: number }>> = {
+      walker: { tint: 0x6f7f67 },
+      runner: { tint: 0x7d3a3a, emissive: 0x440808 },
+      tank: { tint: 0x3b4858 },
+      exploder: { tint: 0x5da832, emissive: 0x39ff14 },
+      mutant: { tint: 0x5c426e, emissive: 0x26aa32 },
+      boss_warden: { tint: 0x2c3440, emissive: 0x551212 },
+      boss_matriarch: { tint: 0x451c2e, emissive: 0x881444 },
+    };
+    const cfg = tintMap[this.type] ?? { tint: 0x6f7f67 };
+    void ModelCache.loadMixamoBundle().then((bundle) => {
+      if (!bundle) return;
+      this.mixamo = ModelCache.instantiateMixamo(bundle, 1.74, cfg.tint, cfg.emissive);
+      this.scaleGroup.add(this.mixamo.group);
+      this.hipsGroup.visible = false;
+      this.playMixamoClip('idle');
+    });
+  }
+
+  private playMixamoClip(key: MixamoClipKey): void {
+    if (!this.mixamo || this.mixamoClip === key) return;
+    const next = this.mixamo.actions[key];
+    if (!next) return;
+    if (this.mixamoClip) {
+      this.mixamo.actions[this.mixamoClip]?.fadeOut(0.2);
+    }
+    next.reset().fadeIn(0.2).play();
+    this.mixamoClip = key;
   }
 
   private playGlbClip(name: string): void {
@@ -739,6 +777,10 @@ export class ZombieRig {
     }
     if (this.dragonFireCone) this.dragonFireCone.visible = false;
     if (this.dragonFireLight) this.dragonFireLight.intensity = 0;
+    if (this.mixamo) {
+      this.mixamoClip = null;
+      this.playMixamoClip('idle');
+    }
     this.hipsGroup.position.set(0, 0.9, 0);
     this.hipsGroup.rotation.set(0, 0, 0);
     this.torsoGroup.rotation.set(0, 0, 0);
@@ -764,10 +806,35 @@ export class ZombieRig {
       if (this.glbGroup) {
         this.glbGroup.rotation.x = THREE.MathUtils.lerp(0, 1.25, t);
       }
+      if (this.mixamo) {
+        this.playMixamoClip('death');
+        this.mixamo.mixer.update(dt * 1.4);
+      }
       if (this.dragonFireCone) this.dragonFireCone.visible = false;
       if (this.dragonFireLight) this.dragonFireLight.intensity = 0;
       this.hipsGroup.position.y = THREE.MathUtils.lerp(0.9, 0.22, t);
       this.hipsGroup.rotation.x = THREE.MathUtils.lerp(0, 1.38, t);
+      return;
+    }
+
+    // Real Mixamo skeletal zombie animations (idle, walk, run, attack, death)
+    if (this.mixamo) {
+      const speed = THREE.MathUtils.clamp(params.speedNormalized, 0, 1.5);
+      const windup = params.telegraphWindup ?? 0;
+      if (params.attackProgress > 0.04 || windup > 0.05) {
+        this.playMixamoClip('attack');
+      } else if (
+        speed > 0.75 ||
+        ((this.type === 'runner' || this.type === 'mutant') && speed > 0.25)
+      ) {
+        this.playMixamoClip('run');
+      } else if (speed > 0.12) {
+        this.playMixamoClip('walk');
+      } else {
+        this.playMixamoClip('idle');
+      }
+      const rate = this.type === 'runner' ? 1.3 : this.type === 'tank' ? 0.85 : 1.0;
+      this.mixamo.mixer.update(dt * rate);
       return;
     }
 

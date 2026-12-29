@@ -5,6 +5,7 @@ import {
   buildWeaponMesh,
   type WeaponMeshRig,
 } from '../weapons/WeaponConfig';
+import { ModelCache, type MixamoClipKey, type MixamoInstance } from '../graphics/ModelCache';
 
 export type SurvivorAnimState =
   | 'idle'
@@ -110,6 +111,8 @@ export class SurvivorRig {
   private readonly rightKnee = new THREE.Group();
 
   private readonly weaponRigs = new Map<WeaponId, WeaponMeshRig>();
+  private mixamo: MixamoInstance | null = null;
+  private mixamoClip: MixamoClipKey | null = null;
   private activeWeapon: WeaponId = 'pistol';
   private activeSkin: SkinId = 'spec_ops';
   private animState: SurvivorAnimState = 'idle';
@@ -171,6 +174,42 @@ export class SurvivorRig {
     this.setSkin(initialSkin);
     this.setActiveWeapon(initialWeapon);
     this.resetPose();
+    this.loadMixamoPlayer();
+  }
+
+  private loadMixamoPlayer(): void {
+    void ModelCache.loadMixamoBundle().then((bundle) => {
+      if (!bundle) return;
+      const palette = SURVIVOR_SKIN_PALETTES[this.activeSkin] ?? SURVIVOR_SKIN_PALETTES.spec_ops;
+      this.mixamo = ModelCache.instantiateMixamo(bundle, 1.78, palette.jacketHex);
+      this.root.add(this.mixamo.group);
+      this.hipsGroup.traverse((obj) => {
+        if (obj instanceof THREE.Mesh && !this.isInsideWeaponSocket(obj)) {
+          obj.visible = false;
+        }
+      });
+      this.playMixamoClip('shoot');
+    });
+  }
+
+  private isInsideWeaponSocket(obj: THREE.Object3D): boolean {
+    let cur: THREE.Object3D | null = obj;
+    while (cur) {
+      if (cur === this.weaponSocket) return true;
+      cur = cur.parent;
+    }
+    return false;
+  }
+
+  private playMixamoClip(key: MixamoClipKey): void {
+    if (!this.mixamo || this.mixamoClip === key) return;
+    const next = this.mixamo.actions[key];
+    if (!next) return;
+    if (this.mixamoClip) {
+      this.mixamo.actions[this.mixamoClip]?.fadeOut(0.18);
+    }
+    next.reset().fadeIn(0.18).play();
+    this.mixamoClip = key;
   }
 
   private buildBodyHierarchy(): void {
@@ -503,6 +542,12 @@ export class SurvivorRig {
     this.accentMat.color.setHex(palette.accentHex);
     this.visorMat.color.setHex(palette.visorHex);
     this.visorMat.emissive.setHex(palette.visorHex);
+    if (this.mixamo) {
+      const tint = new THREE.Color(palette.jacketHex);
+      for (const m of this.mixamo.materials) {
+        m.color.copy(tint).lerp(new THREE.Color(0xffffff), 0.35);
+      }
+    }
   }
 
   public getSkin(): SkinId {
@@ -616,6 +661,26 @@ export class SurvivorRig {
       this.animState = 'walk';
     } else {
       this.animState = 'idle';
+    }
+
+    // Drive real Mixamo skeletal animation when loaded
+    if (this.mixamo) {
+      if (state.isDead) {
+        this.playMixamoClip('death');
+      } else if (
+        this.animState === 'shoot' ||
+        this.animState === 'aim' ||
+        this.animState === 'reload'
+      ) {
+        this.playMixamoClip('shoot');
+      } else if (this.animState === 'sprint' || this.animState === 'walk') {
+        this.playMixamoClip('run');
+      } else {
+        this.playMixamoClip('shoot');
+      }
+      const speedScale =
+        this.animState === 'sprint' ? 1.35 : this.animState === 'walk' ? 0.95 : 1.0;
+      this.mixamo.mixer.update(dt * speedScale);
     }
 
     // Death collapse animation
