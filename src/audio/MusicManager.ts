@@ -79,6 +79,16 @@ export class MusicManager {
     this.start(track, true);
   }
 
+  /** Stop all background music cleanly (used when entering the combat arena for pure realistic SFX). */
+  public stop(fadeSec = 0.25): void {
+    if (this.current === null && this.voices.length === 0) return;
+    this.current = null;
+    for (const v of this.voices) {
+      v.fadingOut = true;
+      v.fadeOutSec = fadeSec;
+    }
+  }
+
   public update(dt: number, volume: number, muted: boolean): void {
     const wasMuted = this.muted;
     this.volume = volume;

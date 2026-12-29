@@ -364,6 +364,7 @@ export class GameApp {
   }
 
   public startModeRun(mode: GameMode, campaignMissionId?: number): void {
+    this.music.stop(0.2);
     void this.audio.unlock().then((ok) => {
       void ok; // file-based MusicManager replaces procedural music
     });
@@ -541,11 +542,7 @@ export class GameApp {
     if (screen === 'menu' || screen === 'boot') this.music.play('menu');
     else if (screen === 'victory') this.music.play('victory');
     else if (screen === 'gameover') this.music.play('death');
-    else if (screen !== 'paused') {
-      if (this.enemyManager.getActiveBossInfo() !== null) this.music.play('boss');
-      else if (this.modeDirector.isPrepPhase()) this.music.play('explore');
-      else this.music.play('combat');
-    }
+    else this.music.stop(0.25); // Arena gameplay: pure realistic SFX (footsteps, gunfire, zombies) — no background music
     this.music.update(
       dt,
       this.audio.getMusicVolume(),
