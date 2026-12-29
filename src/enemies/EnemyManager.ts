@@ -129,7 +129,7 @@ export const ENEMY_COMBAT_CONFIGS: Record<EnemyType, EnemyArchetypeCombatConfig>
   },
   boss_colossus: {
     type: 'boss_colossus',
-    displayName: 'SIEGEBREAKER COLOSSUS',
+    displayName: 'DEMON KING',
     isBoss: true,
     baseHealth: 2600,
     moveSpeed: 2.4,
@@ -159,7 +159,7 @@ export const ENEMY_COMBAT_CONFIGS: Record<EnemyType, EnemyArchetypeCombatConfig>
   },
   boss_zero: {
     type: 'boss_zero',
-    displayName: 'SUBJECT ZERO — HIVE APEX',
+    displayName: 'INFERNO DRAGON',
     isBoss: true,
     baseHealth: 4100,
     moveSpeed: 2.85,
@@ -1119,7 +1119,7 @@ export class EnemyManager {
     spreadStepRad: number,
     damage: number
   ): void {
-    const startY = shooter.visualSpec.headCenterY * 0.85;
+    const startY = shooter.visualSpec.headCenterY * 0.85 + shooter.rig.getVisualElevation();
     const dx = targetPos.x - shooter.position.x;
     const dz = targetPos.z - shooter.position.z;
     const baseYaw = Math.atan2(dx, dz);
@@ -1302,9 +1302,10 @@ export class EnemyManager {
       if (!enemy.alive) continue;
 
       const spec = enemy.visualSpec;
+      const elev = enemy.rig.getVisualElevation();
 
       // Broadphase sphere check around enemy center
-      const midY = enemy.position.y + spec.bodyHeight * 0.5;
+      const midY = enemy.position.y + elev + spec.bodyHeight * 0.5;
       const toCenterX = enemy.position.x - origin.x;
       const toCenterY = midY - origin.y;
       const toCenterZ = enemy.position.z - origin.z;
@@ -1320,7 +1321,7 @@ export class EnemyManager {
         origin,
         direction,
         enemy.position.x,
-        enemy.position.y + spec.headCenterY,
+        enemy.position.y + elev + spec.headCenterY,
         enemy.position.z,
         spec.headRadius * 1.12
       );
@@ -1332,7 +1333,7 @@ export class EnemyManager {
           origin,
           direction,
           enemy.position.x,
-          enemy.position.y + spec.coreCenterY,
+          enemy.position.y + elev + spec.coreCenterY,
           enemy.position.z,
           spec.coreRadius * 1.08
         );

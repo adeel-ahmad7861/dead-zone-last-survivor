@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { PBRTextureForge } from '../graphics/PBRTextureForge';
+import { BattleRoyaleExpansion } from './BattleRoyaleExpansion';
 
 export interface EnvironmentRaycastHit {
   distance: number;
@@ -98,8 +99,9 @@ export class AbandonedCityMap {
   public readonly root: THREE.Group;
   public readonly forge: PBRTextureForge;
 
-  /** Half-extent of the enclosed playable arena (~52m -> 104m x 104m interior within 112m perimeter). */
-  public readonly halfExtent = 51.5;
+  /** Half-extent of the enclosed playable 250x250m Battle Royale arena. */
+  public readonly halfExtent = 124;
+  private expansion!: BattleRoyaleExpansion;
 
   private readonly boxColliders: BoxCollider[] = [];
   private readonly cylinderColliders: CylinderCollider[] = [];
@@ -150,6 +152,33 @@ export class AbandonedCityMap {
     this.buildBurningOilDrums();
     this.buildInteractiveMissionNodes();
     this.buildExplosiveBarrels();
+
+    // 250x250m multi-biome Battle Royale expansion (Military Base, Forest, Bridge, Ruins, Enterable Buildings, Wrecked Cars)
+    this.expansion = new BattleRoyaleExpansion(this.forge, {
+      addSolidBox: (x, y, z, w, h, d, mat, bm, br) =>
+        this.addSolidBox(x, y, z, w, h, d, mat, bm ?? true, br ?? true),
+      addBoxColliderOnly: (x, y, z, w, h, d, bm, br) =>
+        this.addBoxColliderOnly(x, y, z, w, h, d, bm, br),
+      addCylinderCollider: (x, z, r, minY, maxY, bm, br) => {
+        this.cylinderColliders.push({
+          x,
+          z,
+          radius: r,
+          minY,
+          maxY,
+          blocksMovement: bm ?? true,
+          blocksRay: br ?? true,
+        });
+      },
+      addSpawnPoint: (x, z) => {
+        this.breachSpawnPoints.push(new THREE.Vector3(x, 0, z));
+      },
+    });
+    this.root.add(this.expansion.group);
+  }
+
+  public setLowQualityMode(isLow: boolean): void {
+    this.expansion?.setLowQuality(isLow);
   }
 
   // ---------------------------------------------------------------------------
@@ -229,22 +258,19 @@ export class AbandonedCityMap {
       d: number;
       mat: THREE.Material;
     }[] = [
-      // North perimeter
-      { x: -30, z: -53, w: 46, h: 7.5, d: 3, mat: concreteMat },
-      { x: 30, z: -53, w: 46, h: 7.5, d: 3, mat: concreteMat },
-      { x: 0, z: -54.2, w: 18, h: 8.5, d: 2.5, mat: brickMat },
-      // South perimeter
-      { x: -30, z: 53, w: 46, h: 7.5, d: 3, mat: concreteMat },
-      { x: 30, z: 53, w: 46, h: 7.5, d: 3, mat: concreteMat },
-      { x: 0, z: 54.2, w: 18, h: 8.5, d: 2.5, mat: brickMat },
-      // West perimeter
-      { x: -53, z: -30, w: 3, h: 7.5, d: 46, mat: concreteMat },
-      { x: -53, z: 30, w: 3, h: 7.5, d: 46, mat: concreteMat },
-      { x: -54.2, z: 0, w: 2.5, h: 8.5, d: 18, mat: brickMat },
-      // East perimeter
-      { x: 53, z: -30, w: 3, h: 7.5, d: 46, mat: concreteMat },
-      { x: 53, z: 30, w: 3, h: 7.5, d: 46, mat: concreteMat },
-      { x: 54.2, z: 0, w: 2.5, h: 8.5, d: 18, mat: brickMat },
+      // Inner City Containment Ring (open 18m highway gates N/S/E/W into outer 250x250m biomes)
+      // North inner ring
+      { x: -30, z: -53, w: 42, h: 7.5, d: 3, mat: concreteMat },
+      { x: 30, z: -53, w: 42, h: 7.5, d: 3, mat: concreteMat },
+      // South inner ring
+      { x: -30, z: 53, w: 42, h: 7.5, d: 3, mat: concreteMat },
+      { x: 30, z: 53, w: 42, h: 7.5, d: 3, mat: concreteMat },
+      // West inner ring
+      { x: -53, z: -30, w: 3, h: 7.5, d: 42, mat: concreteMat },
+      { x: -53, z: 30, w: 3, h: 7.5, d: 42, mat: concreteMat },
+      // East inner ring
+      { x: 53, z: -30, w: 3, h: 7.5, d: 42, mat: concreteMat },
+      { x: 53, z: 30, w: 3, h: 7.5, d: 42, mat: concreteMat },
     ];
 
     for (const seg of wallSegments) {
@@ -2406,6 +2432,7 @@ export class AbandonedCityMap {
   }
 
   public dispose(): void {
+    this.expansion?.dispose();
     this.scene.remove(this.root);
   }
 }

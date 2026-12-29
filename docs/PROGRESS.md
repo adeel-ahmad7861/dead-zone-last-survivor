@@ -1,27 +1,19 @@
 # PROGRESS
-- [x] 1. Music (MusicManager, procedural music off)
-- [x] A. Guns: 5 weapons fire/reload/switch/upgrade already implemented and covered by tests; SR-50 scope on right-click and mobile button (renamed ADS -> AIM). Not play-tested in browser.
-- [x] B. Missions: shared map + src/world/MissionThemes.ts (env/sky/light, ground tint, weather, props with collision, ambient sound, lightning). Layout/nodes/spawns shared.
+- [x] 1. Music (MusicManager, preloaded, instant victory/death/menu, 1.5s gameplay crossfade, procedural music off)
+- [x] A. Guns: 5 weapons fire/reload/switch/upgrade; SR-50 scope on right-click, mobile AIM, and laptop Z/+/-/scroll zoom.
+- [x] B. Missions: shared map + src/world/MissionThemes.ts (env/sky/light, ground tint, weather, props with collision, ambient sound, lightning).
   - [x] OP-01  [x] OP-02  [x] OP-03  [x] OP-04  [x] OP-05
   - [x] OP-06  [x] OP-07  [x] OP-08  [x] OP-09  [x] OP-10
-  (unlock chain/objectives unchanged from existing code; not play-tested)
-- [x] C. UI: all 17 screens rebuilt to public/ref (palette #05080A/#E8ECEE/#FF4A3D/#FFB23E, all text/numbers from code, cropped art in public/ui)
-  - [x] 01 Loading screen (real progress bar + tips)
-  - [x] 02 Intro storyboard (6 cropped panels, ~12s, first visit only, Skip/Esc/Space)
-  - [x] 03 Home screen (top tab bar, PLAY CTA, 3 quick cards)
-  - [x] 04 Game Modes (3 tall cards: Survival, Campaign, Boss Rush)
-  - [x] 05 Campaign Mission Select (2x5 grid, themed gradients, lock/done state)
-  - [x] 06 Weapons (showcase, 4 radial stat rings, 5-card bottom strip, workbench upgrades)
-  - [x] 07 Upgrades - Suit (hero centerpiece + 4 surrounding module cards)
-  - [x] 08 Upgrades - Skins (5 portrait cards with lock/equip state)
-  - [x] 09 Missions - Daily (3 vertical cards, progress bar, CLAIM button)
-  - [x] 10 Missions - Achievements (4x3 medal grid with progress rings)
-  - [x] 11 Statistics / Service Record (rank + XP ring + 7 stat tiles)
-  - [x] 12 Settings (2-column icons/sliders/switches, 3 graphics tiles, reset save)
-  - [x] 13 Credits (3 emblem cards: Dead Zone, Three.js, CrazyGames SDK)
-  - [x] 14 Gameplay HUD (top compass, flat vitals, score, ammo panel)
-  - [x] 15 Pause Menu (centered 4-button stack, objective card, key hints)
-  - [x] 16 Mission Complete (framed amber card, icon stat rows, Next Mission / Main Menu)
-  - [x] 17 Game Over / You Died (YOU DIED header, stat list, Revive / Retry / Main Menu)
-- [ ] D. Characters: BLOCKED, no public/models. Procedural rigs kept.
-- [ ] E. Final check: unit tests (25) + build pass; no browser/mobile/perf testing done.
+- [x] C. UI: all 17 screens rebuilt + custom MP4 intro (`public/video/intro.mp4`) + PUBG/GTA Tactical HUD.
+- [x] 1 (Models Audit & Compression): inspected all 7 GLBs; backed up all 7 originals untouched in `assets_source/models_originals/`; compressed 4 runtime GLBs into `public/models/` (195 MB -> 7.9 MB total):
+  - `dragon.glb`: 3.81 MB, 19,544 tris, rigged (219 joints), real anims `idle`, `running`, `flying`
+  - `demon_king.glb`: 0.84 MB, 24,588 tris, static (no rig, 0 anims)
+  - `wreck_patrol.glb`: 1.66 MB, 27,387 tris, static (brand badges/plates stripped at load)
+  - `wreck_fastback.glb`: 1.58 MB, 32,973 tris, static (brand badges/plates stripped at load)
+  - Unused originals preserved in `assets_source/models_originals/`: `ronin_samurai_-_png_to_stl_-_snapshapy.glb` (NOT rigged -> not used as player skin), `black_dragon_with_idle_animation.glb` (1 anim), `dragon__thera.glb` (119k tris, 1 anim).
+- [x] 2 (Characters): No Mixamo player/zombie GLBs present; Samurai is unrigged so skipped as skin; upgraded organic procedural human/zombie rigs retained.
+- [x] 3 (250x250m Arena): `src/world/BattleRoyaleExpansion.ts` + `AbandonedCityMap.ts` (`halfExtent = 124` -> ~250x250m): City + 3 enterable buildings (Safe-House, Military Bunker, Warehouse), Military Base (NW), Instanced Pine Forest (NE), River & Steel Bridge (SE), Industrial Ruins (SW), instanced grass & debris (scaled down on Low quality), PMREM HDRI sky environment, real shadows & fog. `CREDITS.md` created.
+- [x] 4 (Wrecked Cars): 6 de-badged weathered wrecked GLB cars placed as static cover with blocking movement & bullet colliders.
+- [x] 5 (Bosses): Inferno Dragon (`boss_zero` -> `dragon.glb`, flies, dives, breathes fire, lands using real `flying`/`running`/`idle` clips + elevated hitboxes) and Demon King (`boss_colossus` -> `demon_king.glb`, ground boss). Both active in Boss Rush and Campaign Mission 10.
+- [x] 6 (Mini-map): Live rotating tactical radar in HUD (`UIManager.ts`) showing player chevron, red enemy dots, pulsing boss dot, and gold objective diamonds.
+- [ ] Final manual play-test in browser/mobile still required by user.

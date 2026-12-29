@@ -130,10 +130,11 @@ export class RenderPipeline {
     this.warmRimLight.castShadow = false;
     this.scene.add(this.warmRimLight);
 
-    // 6. Procedural Twilight Sky Dome & Distant Ruined City Skyline + Sweeping Searchlights
+    // 6. Procedural Twilight Sky Dome & Distant Ruined City Skyline + Sweeping Searchlights + PMREM HDRI IBL
     this.skyDome = this.createSkyDome();
     this.scene.add(this.skyDome);
     this.createDistantSearchlights();
+    this.buildProceduralHDRIEnvironment();
 
     // 7. Apply Initial Quality Tier & Bind Resize Listener
     this.setQuality(initialQuality);
@@ -345,6 +346,37 @@ export class RenderPipeline {
   // ---------------------------------------------------------------------------
   // Procedural Night/Dusk Twilight Sky Dome + Ruined City Skyline Silhouettes
   // ---------------------------------------------------------------------------
+
+  /** Generates a lightweight PMREM HDRI-style twilight environment map for PBR reflections. */
+  private buildProceduralHDRIEnvironment(): void {
+    try {
+      const pmrem = new THREE.PMREMGenerator(this.renderer);
+      const envScene = new THREE.Scene();
+      const skyGeo = new THREE.SphereGeometry(20, 16, 12);
+      const mat = this.skyDome.material as THREE.MeshBasicMaterial;
+      const envSky = new THREE.Mesh(
+        skyGeo,
+        new THREE.MeshBasicMaterial({
+          map: mat.map ?? null,
+          color: 0xd8c8b8,
+          side: THREE.BackSide,
+        }),
+      );
+      envScene.add(envSky);
+      const sunDisc = new THREE.Mesh(
+        new THREE.SphereGeometry(2.2, 8, 8),
+        new THREE.MeshBasicMaterial({ color: 0xffb86c }),
+      );
+      sunDisc.position.set(-10, 6, -12);
+      envScene.add(sunDisc);
+      const rt = pmrem.fromScene(envScene, 0.04);
+      this.scene.environment = rt.texture;
+      skyGeo.dispose();
+      pmrem.dispose();
+    } catch {
+      // Headless / WebGL-less test environment: skip PMREM safely
+    }
+  }
 
   private createSkyDome(): THREE.Mesh {
     const geo = new THREE.SphereGeometry(275, 32, 20);

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { EnemyType } from '../types/contracts';
+import { ModelCache } from '../graphics/ModelCache';
 import { PBRTextureForge } from '../graphics/PBRTextureForge';
 
 export interface EnemyArchetypeVisualSpec {
@@ -227,6 +228,15 @@ export class ZombieRig {
   private readonly leftLeg = new THREE.Group();
   private readonly rightLeg = new THREE.Group();
 
+  // Optional GLB boss replacement (Dragon / Demon King)
+  private glbGroup: THREE.Group | null = null;
+  private glbMixer: THREE.AnimationMixer | null = null;
+  private glbActions = new Map<string, THREE.AnimationAction>();
+  private glbActiveClip: string | null = null;
+  private dragonFireCone: THREE.Mesh | null = null;
+  private dragonFireLight: THREE.PointLight | null = null;
+  private visualElevation = 0;
+
   private readonly pulsingNodes: THREE.Object3D[] = [];
   private pulseMaterial: THREE.MeshStandardMaterial | null = null;
   private locoPhase = 0;
@@ -243,6 +253,66 @@ export class ZombieRig {
     this.root.add(this.scaleGroup);
 
     this.buildArchetypeMesh();
+    this.loadBossGLBIfApplicable();
+  }
+
+  public getVisualElevation(): number {
+    return this.visualElevation;
+  }
+
+  private loadBossGLBIfApplicable(): void {
+    if (this.type !== 'boss_zero' && this.type !== 'boss_colossus') return;
+    const url = this.type === 'boss_zero' ? '/models/dragon.glb' : '/models/demon_king.glb';
+    const targetH = this.type === 'boss_zero' ? 2.6 : 2.15;
+    void ModelCache.load(url).then((entry) => {
+      if (!entry) return;
+      const model = ModelCache.instantiate(entry, targetH);
+      this.glbGroup = model;
+      this.scaleGroup.add(model);
+      this.hipsGroup.visible = false;
+
+      if (this.type === 'boss_zero' && entry.animations.length > 0) {
+        this.glbMixer = new THREE.AnimationMixer(model);
+        for (const clip of entry.animations) {
+          this.glbActions.set(clip.name.toLowerCase(), this.glbMixer.clipAction(clip));
+        }
+        this.playGlbClip('flying');
+
+        // Fiery dragon breath cone + mouth glow
+        const fireGeo = new THREE.ConeGeometry(0.62, 3.6, 10, 1, true);
+        fireGeo.rotateX(Math.PI * 0.5);
+        const fireMat = new THREE.MeshBasicMaterial({
+          color: 0xff5a18,
+          transparent: true,
+          opacity: 0.78,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        });
+        this.dragonFireCone = new THREE.Mesh(fireGeo, fireMat);
+        this.dragonFireCone.position.set(0, 1.5, 2.9);
+        this.dragonFireCone.visible = false;
+        model.add(this.dragonFireCone);
+
+        this.dragonFireLight = new THREE.PointLight(0xff5511, 0, 14, 1.5);
+        this.dragonFireLight.position.set(0, 1.6, 2.2);
+        model.add(this.dragonFireLight);
+      } else if (this.type === 'boss_colossus') {
+        const aura = new THREE.PointLight(0xff2a1a, 3.5, 11, 1.6);
+        aura.position.set(0, 1.4, 0.4);
+        model.add(aura);
+      }
+    });
+  }
+
+  private playGlbClip(name: string): void {
+    if (!this.glbMixer || this.glbActiveClip === name) return;
+    const next = this.glbActions.get(name);
+    if (!next) return;
+    if (this.glbActiveClip) {
+      this.glbActions.get(this.glbActiveClip)?.fadeOut(0.25);
+    }
+    next.reset().fadeIn(0.25).play();
+    this.glbActiveClip = name;
   }
 
   private buildArchetypeMesh(): void {
@@ -661,6 +731,14 @@ export class ZombieRig {
 
   public reset(): void {
     this.scaleGroup.rotation.set(0, 0, 0);
+    this.scaleGroup.position.set(0, 0, 0);
+    this.visualElevation = 0;
+    if (this.glbGroup) {
+      this.glbGroup.position.set(0, 0, 0);
+      this.glbGroup.rotation.set(0, 0, 0);
+    }
+    if (this.dragonFireCone) this.dragonFireCone.visible = false;
+    if (this.dragonFireLight) this.dragonFireLight.intensity = 0;
     this.hipsGroup.position.set(0, 0.9, 0);
     this.hipsGroup.rotation.set(0, 0, 0);
     this.torsoGroup.rotation.set(0, 0, 0);
@@ -681,9 +759,78 @@ export class ZombieRig {
     // Brief death collapse before returning to pool
     if (params.deathProgress && params.deathProgress > 0) {
       const t = Math.min(1, params.deathProgress);
+      this.visualElevation = THREE.MathUtils.lerp(this.visualElevation, 0, t);
+      this.scaleGroup.position.y = this.visualElevation;
+      if (this.glbGroup) {
+        this.glbGroup.rotation.x = THREE.MathUtils.lerp(0, 1.25, t);
+      }
+      if (this.dragonFireCone) this.dragonFireCone.visible = false;
+      if (this.dragonFireLight) this.dragonFireLight.intensity = 0;
       this.hipsGroup.position.y = THREE.MathUtils.lerp(0.9, 0.22, t);
       this.hipsGroup.rotation.x = THREE.MathUtils.lerp(0, 1.38, t);
       return;
+    }
+
+    // Real GLB Boss animation & flight/dive/fire-breath/landing cycle
+    if (this.glbGroup) {
+      const speed = THREE.MathUtils.clamp(params.speedNormalized, 0, 1.5);
+      if (this.type === 'boss_zero') {
+        // 16s Inferno Dragon phase cycle: 0..6s FLY, 6..8.5s DIVE, 8.5..16s LAND & FIRE BREATH
+        const phase = this.clock % 16;
+        let targetY = 0;
+        let pitchX = 0;
+        let breathingFire = false;
+        if (phase < 6.0) {
+          targetY = 4.6 + Math.sin(this.clock * 2.2) * 0.55;
+          pitchX = 0.08;
+          breathingFire = phase > 2.2 && phase < 4.8;
+          this.playGlbClip('flying');
+        } else if (phase < 8.5) {
+          const u = (phase - 6.0) / 2.5;
+          targetY = THREE.MathUtils.lerp(4.6, 0.1, u * u);
+          pitchX = 0.42 * (1 - u * 0.6);
+          breathingFire = true;
+          this.playGlbClip('flying');
+        } else {
+          targetY = 0;
+          pitchX = 0;
+          breathingFire = (phase > 10.0 && phase < 12.6) || params.attackProgress > 0.1;
+          this.playGlbClip(speed > 0.2 ? 'running' : 'idle');
+        }
+        this.visualElevation = THREE.MathUtils.lerp(
+          this.visualElevation,
+          targetY,
+          1 - Math.exp(-5 * dt),
+        );
+        this.scaleGroup.position.y = this.visualElevation;
+        this.glbGroup.rotation.x = THREE.MathUtils.lerp(
+          this.glbGroup.rotation.x,
+          pitchX,
+          1 - Math.exp(-6 * dt),
+        );
+        if (this.dragonFireCone && this.dragonFireLight) {
+          this.dragonFireCone.visible = breathingFire;
+          if (breathingFire) {
+            const flick = 0.85 + Math.sin(this.clock * 32) * 0.25;
+            this.dragonFireCone.scale.set(flick, flick, 0.9 + Math.cos(this.clock * 24) * 0.2);
+            this.dragonFireLight.intensity = 6.5 * flick;
+          } else {
+            this.dragonFireLight.intensity = 0;
+          }
+        }
+        this.glbMixer?.update(dt);
+        return;
+      } else if (this.type === 'boss_colossus') {
+        this.visualElevation = 0;
+        this.scaleGroup.position.y = 0;
+        this.locoPhase += dt * 6.5 * (0.25 + 0.75 * speed);
+        const windup = params.telegraphWindup ?? 0;
+        this.glbGroup.position.y = Math.abs(Math.sin(this.locoPhase)) * 0.12 * Math.min(1, speed);
+        this.glbGroup.rotation.z = Math.sin(this.locoPhase) * 0.05 * Math.min(1, speed);
+        this.glbGroup.rotation.x =
+          -windup * 0.24 + (params.attackProgress > 0.01 ? Math.sin(params.attackProgress * Math.PI) * 0.35 : 0);
+        return;
+      }
     }
 
     const speed = THREE.MathUtils.clamp(params.speedNormalized, 0, 1.5);

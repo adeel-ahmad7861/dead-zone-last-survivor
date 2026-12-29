@@ -1529,6 +1529,7 @@ export class GameApp {
     this.audio.applySettings(settings);
     this.thirdPersonCamera.setSensitivity(settings.mouseSensitivity);
     this.renderPipeline.setQuality(settings.graphicsQuality);
+    this.cityMap.setLowQualityMode(settings.graphicsQuality === 'low');
     this.player.setHealthRegenEnabled(settings.healthRegenEnabled);
   }
 

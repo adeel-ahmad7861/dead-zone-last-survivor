@@ -309,16 +309,17 @@ export const CAMPAIGN_MISSIONS: readonly CampaignMissionConfig[] = [
     title: 'Operation Dead Zone',
     sectorLocation: 'Ground Zero Hive Epicenter',
     briefing:
-      'Subject Zero — the prime hive apex — has emerged at the center of Sector 07. Destroy Subject Zero and reclaim the city.',
-    objectiveTitle: 'Eliminate Subject Zero',
+      'The Demon King and Inferno Dragon have breached Sector 07. Defeat the ground Demon King and the fire-breathing Dragon to reclaim the city.',
+    objectiveTitle: 'Slay the Demon King & Inferno Dragon',
     objectiveDescription:
-      'Defeat Subject Zero (Hive Apex Boss) and purge all remaining infected.',
+      'Defeat the Demon King ground boss and the flying Inferno Dragon to clear Sector 07.',
     objectiveKind: 'final_boss',
     objectiveTarget: 1,
     activeNodeType: null,
     activeNodeCount: 0,
     bossType: 'boss_zero',
     enemyRoster: [
+      { type: 'boss_colossus', count: 1 },
       { type: 'boss_zero', count: 1 },
       { type: 'mutant', count: 3 },
       { type: 'exploder', count: 4 },
