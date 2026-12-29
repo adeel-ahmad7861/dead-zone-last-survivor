@@ -114,6 +114,7 @@ class ModelCacheImpl {
     targetHeight: number,
     tintHex?: number,
     emissiveHex?: number,
+    overrideMap?: THREE.Texture | null,
   ): MixamoInstance {
     const cloned = cloneSkinned(bundle.character);
     const holder = new THREE.Group();
@@ -146,8 +147,13 @@ class ModelCacheImpl {
         const nextList = srcList.map((m) => {
           const cm = m.clone();
           if (cm instanceof THREE.MeshStandardMaterial || cm instanceof THREE.MeshPhongMaterial) {
-            if (tintHex !== undefined) {
-              // Strongly recolor zombie mesh so it looks unmistakably undead (not a dark blue soldier)
+            if (overrideMap && 'map' in cm) {
+              cm.map = overrideMap;
+              cm.color.setHex(0xffffff);
+              if ('roughness' in cm) cm.roughness = 0.88;
+              if ('metalness' in cm) cm.metalness = 0.05;
+              cm.needsUpdate = true;
+            } else if (tintHex !== undefined) {
               cm.color.setHex(tintHex);
               if ('map' in cm) cm.map = null;
               if ('roughness' in cm) cm.roughness = 0.85;
@@ -156,7 +162,7 @@ class ModelCacheImpl {
             }
             if (emissiveHex !== undefined && 'emissive' in cm) {
               cm.emissive.setHex(emissiveHex);
-              cm.emissiveIntensity = 0.45;
+              cm.emissiveIntensity = 0.32;
             }
             if (cm instanceof THREE.MeshStandardMaterial) {
               materials.push(cm);

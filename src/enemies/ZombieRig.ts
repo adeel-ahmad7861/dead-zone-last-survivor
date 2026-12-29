@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { EnemyType } from '../types/contracts';
 import { ModelCache, type MixamoClipKey, type MixamoInstance } from '../graphics/ModelCache';
+import { getZombieTexture } from '../graphics/CharacterTextures';
 import { PBRTextureForge } from '../graphics/PBRTextureForge';
 
 export interface EnemyArchetypeVisualSpec {
@@ -324,7 +325,13 @@ export class ZombieRig {
     const cfg = tintMap[this.type] ?? { tint: 0x6f8264, eye: 0xff2a22 };
     void ModelCache.loadMixamoBundle().then((bundle) => {
       if (!bundle) return;
-      this.mixamo = ModelCache.instantiateMixamo(bundle, 1.74, cfg.tint, cfg.emissive);
+      this.mixamo = ModelCache.instantiateMixamo(
+        bundle,
+        1.74,
+        cfg.tint,
+        cfg.emissive,
+        getZombieTexture(this.type),
+      );
       this.scaleGroup.add(this.mixamo.group);
       this.hipsGroup.visible = false;
 

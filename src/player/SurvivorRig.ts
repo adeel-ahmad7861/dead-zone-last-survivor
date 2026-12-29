@@ -6,6 +6,7 @@ import {
   type WeaponMeshRig,
 } from '../weapons/WeaponConfig';
 import { ModelCache, type MixamoClipKey, type MixamoInstance } from '../graphics/ModelCache';
+import { getTacticalFabricTexture } from '../graphics/CharacterTextures';
 
 export type SurvivorAnimState =
   | 'idle'
@@ -133,18 +134,21 @@ export class SurvivorRig {
     const palette = SURVIVOR_SKIN_PALETTES[initialSkin];
     this.jacketMat = new THREE.MeshStandardMaterial({
       color: palette.jacketHex,
-      roughness: 0.78,
-      metalness: 0.12,
+      map: getTacticalFabricTexture('jacket'),
+      roughness: 0.88,
+      metalness: 0.06,
     });
     this.pantsMat = new THREE.MeshStandardMaterial({
       color: palette.pantsHex,
-      roughness: 0.82,
-      metalness: 0.08,
+      map: getTacticalFabricTexture('pants'),
+      roughness: 0.9,
+      metalness: 0.05,
     });
     this.armorMat = new THREE.MeshStandardMaterial({
       color: palette.armorHex,
-      roughness: 0.52,
-      metalness: 0.42,
+      map: getTacticalFabricTexture('pack'),
+      roughness: 0.82,
+      metalness: 0.14,
     });
     this.accentMat = new THREE.MeshStandardMaterial({
       color: palette.accentHex,
