@@ -2288,3 +2288,28 @@
   .dz-ammo-panel { min-width: 210px; }
   .dz-hud-gun-img { width: 76px; height: 32px; }
 }
+
+/* Intro Play-With-Sound Gate (only shown if browser blocks unmuted autoplay before first click) */
+.dz-intro-play-gate {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  background: rgba(5, 8, 10, 0.55);
+  border: 0;
+  cursor: pointer;
+}
+.dz-intro-play-gate span {
+  padding: 18px 36px;
+  background: linear-gradient(180deg, #ff5a4a, #b3150c);
+  color: #fff;
+  border: 2px solid #ff8a7e;
+  font-family: var(--dz-font-sans);
+  font-size: clamp(1.1rem, 2.5vw, 1.6rem);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  clip-path: var(--dz-chamfer-md);
+  box-shadow: 0 0 36px rgba(255, 74, 61, 0.55);
+}
+.dz-intro-play-gate:hover span { filter: brightness(1.12); }

@@ -8,13 +8,14 @@ export interface IntroOptions {
   onTick?: (elapsedSec: number) => void;
   /** Initial volume 0..1 */
   volume?: number;
-  /** Initial mute flag */
+  /** Initial mute flag (ignored for intro: intro always starts with sound ON) */
   muted?: boolean;
 }
 
 /**
- * Plays public/video/intro.mp4 full-screen with sound and a Skip button.
- * Runs on first visit only unless `force: true` (e.g. Replay Intro).
+ * Plays public/video/intro.mp4 full-screen with SOUND ON by default and a Skip button.
+ * If browser autoplay policy blocks unmuted playback on a fresh tab before the first click,
+ * shows a clean "PLAY WITH SOUND" prompt on frame 1 so the video never plays silently.
  */
 export function playIntroOnce(root: HTMLElement, opts: IntroOptions = {}): Promise<void> {
   if (!opts.force) {
@@ -29,18 +30,21 @@ export function playIntroOnce(root: HTMLElement, opts: IntroOptions = {}): Promi
     const el = document.createElement('div');
     el.className = 'dz-intro';
     el.innerHTML = `
-      <video class="dz-intro-video" src="${INTRO_VIDEO_URL}" playsinline autoplay preload="auto"></video>
-      <button type="button" class="dz-intro-sound" data-intro-sound>SOUND ON</button>
+      <video class="dz-intro-video" src="${INTRO_VIDEO_URL}" playsinline preload="auto"></video>
+      <button type="button" class="dz-intro-play-gate dz-hidden" data-intro-play>
+        <span>&#9654; PLAY INTRO WITH SOUND</span>
+      </button>
       <button type="button" class="dz-intro-skip" data-intro-skip>SKIP</button>
     `;
     root.appendChild(el);
 
     const vid = el.querySelector<HTMLVideoElement>('video')!;
-    const soundBtn = el.querySelector<HTMLButtonElement>('[data-intro-sound]')!;
+    const playGate = el.querySelector<HTMLButtonElement>('[data-intro-play]')!;
     const skipBtn = el.querySelector<HTMLButtonElement>('[data-intro-skip]')!;
 
-    vid.volume = Math.max(0, Math.min(1, opts.volume ?? 0.8));
-    vid.muted = Boolean(opts.muted);
+    // Always sound ON by default
+    vid.muted = false;
+    vid.volume = Math.max(0.85, Math.min(1, opts.volume ?? 1.0));
 
     let done = false;
 
@@ -48,7 +52,6 @@ export function playIntroOnce(root: HTMLElement, opts: IntroOptions = {}): Promi
       if (done) return;
       done = true;
       window.removeEventListener('keydown', onKey);
-      el.removeEventListener('pointerdown', unmuteOnTap);
       try {
         localStorage.setItem(SEEN_KEY, '1');
       } catch {
@@ -61,51 +64,33 @@ export function playIntroOnce(root: HTMLElement, opts: IntroOptions = {}): Promi
       resolve();
     };
 
-    const syncSoundLabel = (): void => {
-      soundBtn.textContent = vid.muted ? 'CLICK FOR SOUND' : 'SOUND ON';
-    };
-
-    const unmuteOnTap = (e: Event): void => {
-      if (e.target === skipBtn || e.target === soundBtn) return;
-      if (vid.muted) {
-        vid.muted = false;
-        syncSoundLabel();
-      }
+    const startWithSound = (): void => {
+      vid.muted = false;
+      vid.currentTime = 0;
+      playGate.classList.add('dz-hidden');
+      void vid.play().catch(() => finish());
     };
 
     const onKey = (e: KeyboardEvent): void => {
       if (e.code === 'Escape' || e.code === 'Space') {
         finish();
-      } else if (vid.muted) {
-        vid.muted = false;
-        syncSoundLabel();
+      } else if (!playGate.classList.contains('dz-hidden')) {
+        startWithSound();
       }
     };
 
     vid.addEventListener('ended', finish);
     vid.addEventListener('error', finish);
     skipBtn.addEventListener('click', finish);
-    el.addEventListener('pointerdown', unmuteOnTap);
-    soundBtn.addEventListener('click', () => {
-      vid.muted = !vid.muted;
-      if (vid.paused) {
-        void vid.play().catch(() => undefined);
-      }
-      syncSoundLabel();
-    });
+    playGate.addEventListener('click', startWithSound);
     window.addEventListener('keydown', onKey);
 
-    syncSoundLabel();
-    void vid
-      .play()
-      .then(() => {
-        syncSoundLabel();
-      })
-      .catch(() => {
-        // Browser autoplay policy blocked unmuted autoplay: start muted and let click unmute
-        vid.muted = true;
-        syncSoundLabel();
-        void vid.play().catch(() => finish());
-      });
+    // Attempt immediate unmuted playback; if browser blocks unmuted autoplay before first click,
+    // pause on frame 1 with the Play-With-Sound button so the intro never plays muted.
+    void vid.play().catch(() => {
+      if (done) return;
+      vid.muted = false;
+      playGate.classList.remove('dz-hidden');
+    });
   });
 }
