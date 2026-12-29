@@ -1,0 +1,23 @@
+{
+  "name": "dead-zone-last-survivor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Dead Zone: Last Survivor - 3D Zombie Survival WebGL Game for CrazyGames",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.170.0",
+    "jsdom": "^25.0.1",
+    "typescript": "^5.6.3",
+    "vite": "^6.0.0",
+    "vitest": "^2.1.5"
+  }
+}

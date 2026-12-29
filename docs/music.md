@@ -1,0 +1,1 @@
+Add a music manager using the files in public/audio/music: menu on the main menu, explore between waves, combat during waves, boss during boss fights, victory and death on the result screens. Crossfade over 1.5 seconds, loop the first four, connect to the Music volume slider, and start audio after the first user click.

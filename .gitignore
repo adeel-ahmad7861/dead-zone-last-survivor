@@ -1,0 +1,4 @@
+node_modules/
+dist/
+assets_source/
+.DS_Store

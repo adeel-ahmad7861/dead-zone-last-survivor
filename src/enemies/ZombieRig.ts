@@ -1,0 +1,763 @@
+import * as THREE from 'three';
+import type { EnemyType } from '../types/contracts';
+import { PBRTextureForge } from '../graphics/PBRTextureForge';
+
+export interface EnemyArchetypeVisualSpec {
+  type: EnemyType;
+  displayName: string;
+  scale: number;
+  isBoss: boolean;
+  bodyRadius: number;
+  bodyHeight: number;
+  headCenterY: number;
+  headRadius: number;
+  coreCenterY?: number;
+  coreRadius?: number;
+}
+
+export const ENEMY_VISUAL_SPECS: Record<EnemyType, EnemyArchetypeVisualSpec> = {
+  walker: {
+    type: 'walker',
+    displayName: 'Shambling Walker',
+    scale: 1.0,
+    isBoss: false,
+    bodyRadius: 0.42,
+    bodyHeight: 1.82,
+    headCenterY: 1.6,
+    headRadius: 0.23,
+  },
+  runner: {
+    type: 'runner',
+    displayName: 'Feral Runner',
+    scale: 0.96,
+    isBoss: false,
+    bodyRadius: 0.39,
+    bodyHeight: 1.66,
+    headCenterY: 1.44,
+    headRadius: 0.22,
+  },
+  tank: {
+    type: 'tank',
+    displayName: 'Armored Tank',
+    scale: 1.7,
+    isBoss: false,
+    bodyRadius: 0.74,
+    bodyHeight: 2.95,
+    headCenterY: 2.62,
+    headRadius: 0.34,
+  },
+  exploder: {
+    type: 'exploder',
+    displayName: 'Volatile Exploder',
+    scale: 1.08,
+    isBoss: false,
+    bodyRadius: 0.48,
+    bodyHeight: 1.9,
+    headCenterY: 1.66,
+    headRadius: 0.24,
+    coreCenterY: 1.22,
+    coreRadius: 0.3,
+  },
+  mutant: {
+    type: 'mutant',
+    displayName: 'Apex Mutant',
+    scale: 1.22,
+    isBoss: false,
+    bodyRadius: 0.5,
+    bodyHeight: 2.18,
+    headCenterY: 1.9,
+    headRadius: 0.26,
+  },
+  boss_warden: {
+    type: 'boss_warden',
+    displayName: 'The Riot Warden',
+    scale: 2.3,
+    isBoss: true,
+    bodyRadius: 0.95,
+    bodyHeight: 3.95,
+    headCenterY: 3.52,
+    headRadius: 0.44,
+    coreCenterY: 2.48,
+    coreRadius: 0.42,
+  },
+  boss_colossus: {
+    type: 'boss_colossus',
+    displayName: 'Siegebreaker Colossus',
+    scale: 2.6,
+    isBoss: true,
+    bodyRadius: 1.08,
+    bodyHeight: 4.45,
+    headCenterY: 3.95,
+    headRadius: 0.48,
+    coreCenterY: 2.75,
+    coreRadius: 0.52,
+  },
+  boss_matriarch: {
+    type: 'boss_matriarch',
+    displayName: 'Brood Matriarch',
+    scale: 2.45,
+    isBoss: true,
+    bodyRadius: 0.98,
+    bodyHeight: 4.2,
+    headCenterY: 3.72,
+    headRadius: 0.45,
+    coreCenterY: 2.62,
+    coreRadius: 0.48,
+  },
+  boss_zero: {
+    type: 'boss_zero',
+    displayName: 'Subject Zero',
+    scale: 2.8,
+    isBoss: true,
+    bodyRadius: 1.14,
+    bodyHeight: 4.78,
+    headCenterY: 4.24,
+    headRadius: 0.52,
+    coreCenterY: 2.95,
+    coreRadius: 0.56,
+  },
+};
+
+interface SharedZombieMaterials {
+  walkerSkin: THREE.MeshStandardMaterial;
+  runnerSkin: THREE.MeshStandardMaterial;
+  tankSkin: THREE.MeshStandardMaterial;
+  mutantSkin: THREE.MeshStandardMaterial;
+  tornJacket: THREE.MeshStandardMaterial;
+  darkPants: THREE.MeshStandardMaterial;
+  riotArmor: THREE.MeshStandardMaterial;
+  chitinSpike: THREE.MeshStandardMaterial;
+  redEyeGlow: THREE.MeshStandardMaterial;
+  acidGreenGlow: THREE.MeshStandardMaterial;
+  pustuleOrange: THREE.MeshStandardMaterial;
+  hiveCoreCrimson: THREE.MeshStandardMaterial;
+}
+
+let cachedZombieMats: SharedZombieMaterials | null = null;
+
+function getSharedZombieMaterials(): SharedZombieMaterials {
+  if (!cachedZombieMats) {
+    const isJsdom =
+      typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent);
+    if (isJsdom) {
+      cachedZombieMats = {
+        walkerSkin: new THREE.MeshStandardMaterial({ color: 0x5c6654, roughness: 0.82 }),
+        runnerSkin: new THREE.MeshStandardMaterial({ color: 0x6b4c4c, roughness: 0.76 }),
+        tankSkin: new THREE.MeshStandardMaterial({ color: 0x4d5449, roughness: 0.8 }),
+        mutantSkin: new THREE.MeshStandardMaterial({ color: 0x3f364f, roughness: 0.7 }),
+        tornJacket: new THREE.MeshStandardMaterial({ color: 0x252a30, roughness: 0.88, metalness: 0.06 }),
+        darkPants: new THREE.MeshStandardMaterial({ color: 0x181b20, roughness: 0.9, metalness: 0.05 }),
+        riotArmor: new THREE.MeshStandardMaterial({ color: 0x343a42, roughness: 0.42, metalness: 0.72 }),
+        chitinSpike: new THREE.MeshStandardMaterial({ color: 0x1c1524, roughness: 0.42, metalness: 0.35 }),
+        redEyeGlow: new THREE.MeshStandardMaterial({ color: 0xff3b3b, emissive: 0xff1e1e, emissiveIntensity: 2.4, roughness: 0.2 }),
+        acidGreenGlow: new THREE.MeshStandardMaterial({ color: 0x74ff2e, emissive: 0x51cf66, emissiveIntensity: 2.2, roughness: 0.22 }),
+        pustuleOrange: new THREE.MeshStandardMaterial({ color: 0xff6b1a, emissive: 0xff5500, emissiveIntensity: 2.4, roughness: 0.22 }),
+        hiveCoreCrimson: new THREE.MeshStandardMaterial({ color: 0xff4d6d, emissive: 0xe03131, emissiveIntensity: 2.8, roughness: 0.16 }),
+      };
+      return cachedZombieMats;
+    }
+
+    const forge = PBRTextureForge.getInstance();
+    cachedZombieMats = {
+      walkerSkin: forge.getMaterial('zombie_skin'),
+      runnerSkin: forge.getMaterial('zombie_skin_runner'),
+      tankSkin: forge.getMaterial('zombie_skin_tank'),
+      mutantSkin: forge.getMaterial('zombie_skin_mutant'),
+      tornJacket: new THREE.MeshStandardMaterial({
+        color: 0x252a30,
+        roughness: 0.88,
+        metalness: 0.06,
+      }),
+      darkPants: new THREE.MeshStandardMaterial({
+        color: 0x181b20,
+        roughness: 0.9,
+        metalness: 0.05,
+      }),
+      riotArmor: forge.getMaterial('brushed_gunmetal'),
+      chitinSpike: new THREE.MeshStandardMaterial({
+        color: 0x1c1524,
+        roughness: 0.42,
+        metalness: 0.35,
+      }),
+      redEyeGlow: new THREE.MeshStandardMaterial({
+        color: 0xff3b3b,
+        emissive: 0xff1e1e,
+        emissiveIntensity: 2.4,
+        roughness: 0.2,
+      }),
+      acidGreenGlow: forge.getMaterial('bio_pustule_green'),
+      pustuleOrange: forge.getMaterial('bio_pustule_orange'),
+      hiveCoreCrimson: new THREE.MeshStandardMaterial({
+        color: 0xff4d6d,
+        emissive: 0xe03131,
+        emissiveIntensity: 2.8,
+        roughness: 0.16,
+      }),
+    };
+  }
+  return cachedZombieMats;
+}
+
+export interface ZombieRigAnimParams {
+  dt: number;
+  speedNormalized: number;
+  attackProgress: number; // 0 when not attacking, 0..1 during swing/slam
+  hitFlash: number; // 0..1
+  exploderProximity?: number; // 0..1 inside 5m warning radius
+  telegraphWindup?: number; // 0..1 during boss ground-slam windup
+  deathProgress?: number; // 0..1 during brief death collapse
+}
+
+/**
+ * Articulated 3D Enemy & Boss Rig (THREE.Group)
+ * Supports all 5 Zombie Archetypes (walker, runner, tank, exploder, mutant)
+ * and all 4 Towering Bosses (boss_warden, boss_colossus, boss_matriarch, boss_zero).
+ */
+export class ZombieRig {
+  public readonly type: EnemyType;
+  public readonly spec: EnemyArchetypeVisualSpec;
+  public readonly root = new THREE.Group();
+
+  private readonly scaleGroup = new THREE.Group();
+  private readonly hipsGroup = new THREE.Group();
+  private readonly torsoGroup = new THREE.Group();
+  private readonly headGroup = new THREE.Group();
+  private readonly leftArm = new THREE.Group();
+  private readonly rightArm = new THREE.Group();
+  private readonly leftLeg = new THREE.Group();
+  private readonly rightLeg = new THREE.Group();
+
+  private readonly pulsingNodes: THREE.Object3D[] = [];
+  private pulseMaterial: THREE.MeshStandardMaterial | null = null;
+  private locoPhase = 0;
+  private clock = 0;
+
+  constructor(type: EnemyType, phaseSeed = 0) {
+    this.type = type;
+    this.spec = ENEMY_VISUAL_SPECS[type];
+    this.locoPhase = phaseSeed;
+    this.clock = phaseSeed;
+
+    this.root.name = `ZombieRig_${type}`;
+    this.scaleGroup.scale.setScalar(this.spec.scale);
+    this.root.add(this.scaleGroup);
+
+    this.buildArchetypeMesh();
+  }
+
+  private buildArchetypeMesh(): void {
+    const mats = getSharedZombieMaterials();
+    const skinMat =
+      this.type === 'runner'
+        ? mats.runnerSkin
+        : this.type === 'tank' || this.type === 'boss_warden' || this.type === 'boss_colossus'
+          ? mats.tankSkin
+          : this.type === 'mutant' || this.type === 'boss_matriarch' || this.type === 'boss_zero'
+            ? mats.mutantSkin
+            : mats.walkerSkin;
+
+    const isHunched = this.type === 'runner' || this.type === 'mutant';
+    const isBulky =
+      this.type === 'tank' ||
+      this.type === 'boss_warden' ||
+      this.type === 'boss_colossus';
+
+    this.hipsGroup.position.set(0, 0.9, 0);
+    this.scaleGroup.add(this.hipsGroup);
+
+    const pelvisRadius = isBulky ? 0.21 : 0.155;
+    const pelvis = new THREE.Mesh(
+      new THREE.CylinderGeometry(pelvisRadius, pelvisRadius * 0.92, 0.17, 10),
+      mats.darkPants
+    );
+    pelvis.scale.set(1.12, 1, 0.72);
+    this.hipsGroup.add(pelvis);
+
+    // Organic Articulated Legs
+    const legOffset = isBulky ? 0.145 : 0.105;
+    const legRadius = isBulky ? 0.092 : 0.068;
+    this.leftLeg.position.set(-legOffset, -0.06, 0);
+    this.rightLeg.position.set(legOffset, -0.06, 0);
+    this.hipsGroup.add(this.leftLeg, this.rightLeg);
+
+    for (const leg of [this.leftLeg, this.rightLeg]) {
+      const thigh = new THREE.Mesh(
+        new THREE.CapsuleGeometry(legRadius, 0.28, 5, 8),
+        mats.darkPants
+      );
+      thigh.position.y = -0.22;
+      leg.add(thigh);
+
+      const shin = new THREE.Mesh(
+        new THREE.CapsuleGeometry(legRadius * 0.84, 0.27, 5, 8),
+        skinMat
+      );
+      shin.position.y = -0.62;
+      leg.add(shin);
+    }
+
+    // Organic Torso
+    this.torsoGroup.position.set(0, 0.08, 0);
+    this.hipsGroup.add(this.torsoGroup);
+
+    const chestW = isBulky ? 0.54 : this.type === 'exploder' ? 0.48 : 0.37;
+    const chestD = isBulky ? 0.34 : this.type === 'exploder' ? 0.35 : 0.23;
+    const chestMat =
+      this.type === 'walker' || this.type === 'boss_warden' || this.type === 'runner'
+        ? mats.tornJacket
+        : skinMat;
+
+    const torsoMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(chestW * 0.52, chestW * 0.42, 0.48, 12),
+      chestMat
+    );
+    torsoMesh.scale.set(1, 1, chestD / chestW);
+    torsoMesh.position.set(0, 0.24, isHunched ? 0.04 : 0);
+    this.torsoGroup.add(torsoMesh);
+
+    if (this.type === 'exploder') {
+      // Bloated toxic belly (30_Ref_Zombies_5Types)
+      const belly = new THREE.Mesh(
+        new THREE.SphereGeometry(0.28, 12, 10),
+        skinMat
+      );
+      belly.scale.set(1.0, 0.95, 1.15);
+      belly.position.set(0, 0.16, 0.12);
+      this.torsoGroup.add(belly);
+    }
+
+    // Organic Rounded Head + Glowing Infected Eyes
+    this.headGroup.position.set(0, 0.5, isHunched ? 0.09 : 0.02);
+    this.torsoGroup.add(this.headGroup);
+
+    const headMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(isBulky ? 0.145 : 0.122, 12, 10),
+      skinMat
+    );
+    headMesh.scale.set(0.92, 1.1, 0.98);
+    headMesh.position.y = 0.13;
+    this.headGroup.add(headMesh);
+
+    const jaw = new THREE.Mesh(
+      new THREE.SphereGeometry(isBulky ? 0.095 : 0.075, 8, 6),
+      skinMat
+    );
+    jaw.position.set(0, 0.05, 0.035);
+    this.headGroup.add(jaw);
+
+    const eyeGlowMat =
+      this.type === 'exploder' || this.type === 'mutant' || this.type === 'boss_matriarch'
+        ? mats.acidGreenGlow
+        : mats.redEyeGlow;
+
+    const leftEye = new THREE.Mesh(
+      new THREE.SphereGeometry(0.02, 6, 6),
+      eyeGlowMat
+    );
+    leftEye.position.set(-0.044, 0.145, 0.108);
+    const rightEye = new THREE.Mesh(
+      new THREE.SphereGeometry(0.02, 6, 6),
+      eyeGlowMat
+    );
+    rightEye.position.set(0.044, 0.145, 0.108);
+    this.headGroup.add(leftEye, rightEye);
+
+    // Organic Capsule Arms (Mutant has one huge elongated mutated right arm)
+    const shoulderX = chestW * 0.5 + (isBulky ? 0.09 : 0.055);
+    const armRadius = isBulky ? 0.088 : 0.055;
+    const armLen = this.type === 'mutant' || this.spec.isBoss ? 0.66 : 0.56;
+    this.leftArm.position.set(-shoulderX, 0.42, 0.02);
+    this.rightArm.position.set(shoulderX, 0.42, 0.02);
+    this.torsoGroup.add(this.leftArm, this.rightArm);
+
+    for (const arm of [this.leftArm, this.rightArm]) {
+      const isMutantBigArm = this.type === 'mutant' && arm === this.rightArm;
+      const r = isMutantBigArm ? armRadius * 1.65 : armRadius;
+      const len = isMutantBigArm ? armLen * 1.25 : armLen;
+      const limb = new THREE.Mesh(
+        new THREE.CapsuleGeometry(r, Math.max(0.2, len - r * 2), 5, 8),
+        this.type === 'walker' || this.type === 'runner' ? mats.tornJacket : skinMat
+      );
+      limb.position.y = -len * 0.5;
+      arm.add(limb);
+
+      const clawHand = new THREE.Mesh(
+        new THREE.SphereGeometry(r * 1.15, 8, 6),
+        skinMat
+      );
+      clawHand.scale.set(0.9, 1.35, 1.1);
+      clawHand.position.set(0, -len - 0.02, 0.02);
+      arm.add(clawHand);
+    }
+
+    // Archetype-specific visual silhouettes
+    this.attachArchetypeFeatures(mats, chestW, chestD);
+
+    // Enable shadow casting on primary meshes
+    this.root.traverse((obj) => {
+      if (obj instanceof THREE.Mesh) {
+        obj.castShadow = true;
+        obj.receiveShadow = true;
+      }
+    });
+  }
+
+  private attachArchetypeFeatures(
+    mats: SharedZombieMaterials,
+    chestW: number,
+    chestD: number
+  ): void {
+    switch (this.type) {
+      case 'walker': {
+        // Torn jacket collar & ragged lapel
+        const collar = new THREE.Mesh(
+          new THREE.BoxGeometry(0.39, 0.08, 0.25),
+          mats.darkPants
+        );
+        collar.position.set(0, 0.44, 0);
+        this.torsoGroup.add(collar);
+        break;
+      }
+
+      case 'runner': {
+        // Glowing red bio-veins across shoulders & spine
+        for (const sx of [-0.14, 0.14]) {
+          const vein = new THREE.Mesh(
+            new THREE.BoxGeometry(0.035, 0.34, 0.035),
+            mats.redEyeGlow
+          );
+          vein.position.set(sx, 0.26, 0.12);
+          vein.rotation.z = sx * 0.4;
+          this.torsoGroup.add(vein);
+        }
+        break;
+      }
+
+      case 'tank': {
+        // Heavy riot shoulder pauldrons + chest riot armor plate + cracked helmet
+        const chestPlate = new THREE.Mesh(
+          new THREE.BoxGeometry(chestW + 0.06, 0.34, chestD + 0.06),
+          mats.riotArmor
+        );
+        chestPlate.position.set(0, 0.28, 0.01);
+        this.torsoGroup.add(chestPlate);
+
+        for (const side of [-1, 1]) {
+          const pauldron = new THREE.Mesh(
+            new THREE.BoxGeometry(0.22, 0.2, 0.28),
+            mats.riotArmor
+          );
+          pauldron.position.set(side * (chestW * 0.5 + 0.1), 0.44, 0);
+          this.torsoGroup.add(pauldron);
+        }
+
+        const riotHelm = new THREE.Mesh(
+          new THREE.BoxGeometry(0.27, 0.15, 0.27),
+          mats.riotArmor
+        );
+        riotHelm.position.set(0, 0.21, 0);
+        this.headGroup.add(riotHelm);
+        break;
+      }
+
+      case 'exploder': {
+        // Clone emissive material per Exploder instance so proximity pulse intensity scales independently!
+        this.pulseMaterial = mats.pustuleOrange.clone();
+        const pustuleSpecs: Array<[number, number, number, number]> = [
+          [0, 0.28, -0.18, 0.15],
+          [0.14, 0.36, -0.15, 0.11],
+          [-0.13, 0.19, -0.15, 0.12],
+          [0.09, 0.26, 0.16, 0.11],
+          [-0.11, 0.34, 0.14, 0.095],
+          [0, 0.14, 0.17, 0.105],
+        ];
+        for (const [px, py, pz, r] of pustuleSpecs) {
+          const sac = new THREE.Mesh(
+            new THREE.SphereGeometry(r, 10, 8),
+            this.pulseMaterial
+          );
+          sac.position.set(px, py, pz);
+          this.torsoGroup.add(sac);
+          this.pulsingNodes.push(sac);
+        }
+        break;
+      }
+
+      case 'mutant': {
+        // Dorsal chitin spikes + glowing toxic mandible sacs
+        for (let i = 0; i < 4; i++) {
+          const spike = new THREE.Mesh(
+            new THREE.ConeGeometry(0.048, 0.24 + i * 0.03, 6),
+            mats.chitinSpike
+          );
+          spike.position.set(0, 0.14 + i * 0.1, -0.16);
+          spike.rotation.x = -0.78;
+          this.torsoGroup.add(spike);
+        }
+        for (const side of [-1, 1]) {
+          const shoulderHorn = new THREE.Mesh(
+            new THREE.ConeGeometry(0.05, 0.26, 6),
+            mats.chitinSpike
+          );
+          shoulderHorn.position.set(side * 0.24, 0.52, -0.02);
+          shoulderHorn.rotation.z = -side * 0.45;
+          this.torsoGroup.add(shoulderHorn);
+
+          const toxicSac = new THREE.Mesh(
+            new THREE.SphereGeometry(0.055, 8, 6),
+            mats.acidGreenGlow
+          );
+          toxicSac.position.set(side * 0.1, 0.07, 0.11);
+          this.headGroup.add(toxicSac);
+        }
+        break;
+      }
+
+      case 'boss_warden': {
+        // Towering Riot Warden: double riot pauldrons, glowing chest breach core, horned tactical riot helm, rebar maul fist
+        const armor = new THREE.Mesh(
+          new THREE.BoxGeometry(chestW + 0.08, 0.38, chestD + 0.07),
+          mats.riotArmor
+        );
+        armor.position.set(0, 0.27, 0);
+        this.torsoGroup.add(armor);
+
+        const core = new THREE.Mesh(
+          new THREE.SphereGeometry(0.11, 10, 8),
+          mats.hiveCoreCrimson
+        );
+        core.position.set(0, 0.27, chestD * 0.5 + 0.04);
+        this.torsoGroup.add(core);
+        this.pulsingNodes.push(core);
+
+        for (const side of [-1, 1]) {
+          const shieldShoulder = new THREE.Mesh(
+            new THREE.BoxGeometry(0.24, 0.26, 0.32),
+            mats.riotArmor
+          );
+          shieldShoulder.position.set(side * 0.36, 0.45, 0);
+          this.torsoGroup.add(shieldShoulder);
+        }
+
+        const visor = new THREE.Mesh(
+          new THREE.BoxGeometry(0.24, 0.06, 0.04),
+          mats.hiveCoreCrimson
+        );
+        visor.position.set(0, 0.15, 0.13);
+        this.headGroup.add(visor);
+
+        const maulClub = new THREE.Mesh(
+          new THREE.BoxGeometry(0.14, 0.42, 0.18),
+          mats.riotArmor
+        );
+        maulClub.position.set(0, -0.78, 0.08);
+        this.rightArm.add(maulClub);
+        break;
+      }
+
+      case 'boss_colossus': {
+        // Siegebreaker Colossus: massive asymmetric bone-iron plates + blazing molten chest core + oversized crusher forearms
+        const moltenCore = new THREE.Mesh(
+          new THREE.SphereGeometry(0.14, 12, 10),
+          mats.pustuleOrange
+        );
+        moltenCore.position.set(0, 0.26, chestD * 0.5 + 0.03);
+        this.torsoGroup.add(moltenCore);
+        this.pulsingNodes.push(moltenCore);
+
+        for (let i = -1; i <= 1; i++) {
+          const dorsalRidge = new THREE.Mesh(
+            new THREE.ConeGeometry(0.08, 0.36, 6),
+            mats.chitinSpike
+          );
+          dorsalRidge.position.set(i * 0.14, 0.52, -0.14);
+          dorsalRidge.rotation.x = -0.45;
+          this.torsoGroup.add(dorsalRidge);
+        }
+
+        for (const arm of [this.leftArm, this.rightArm]) {
+          const crusher = new THREE.Mesh(
+            new THREE.BoxGeometry(0.24, 0.34, 0.26),
+            mats.riotArmor
+          );
+          crusher.position.set(0, -0.56, 0.03);
+          arm.add(crusher);
+        }
+        break;
+      }
+
+      case 'boss_matriarch': {
+        // Brood Matriarch: swept crown horns + bioluminescent green brood sacs + whip tendrils
+        for (const side of [-1, 1]) {
+          const crownHorn = new THREE.Mesh(
+            new THREE.ConeGeometry(0.055, 0.38, 7),
+            mats.chitinSpike
+          );
+          crownHorn.position.set(side * 0.12, 0.34, -0.02);
+          crownHorn.rotation.z = -side * 0.42;
+          crownHorn.rotation.x = -0.2;
+          this.headGroup.add(crownHorn);
+
+          const broodSac = new THREE.Mesh(
+            new THREE.SphereGeometry(0.15, 10, 8),
+            mats.acidGreenGlow
+          );
+          broodSac.position.set(side * 0.18, 0.34, -0.17);
+          this.torsoGroup.add(broodSac);
+          this.pulsingNodes.push(broodSac);
+        }
+
+        const chestCore = new THREE.Mesh(
+          new THREE.SphereGeometry(0.12, 10, 8),
+          mats.acidGreenGlow
+        );
+        chestCore.position.set(0, 0.26, 0.15);
+        this.torsoGroup.add(chestCore);
+        this.pulsingNodes.push(chestCore);
+        break;
+      }
+
+      case 'boss_zero': {
+        // Subject Zero — Hive Apex: grand triple-horn crown, split armor plates revealing blazing Hive Core, dorsal tendrils
+        const apexCore = new THREE.Mesh(
+          new THREE.SphereGeometry(0.155, 12, 10),
+          mats.hiveCoreCrimson
+        );
+        apexCore.position.set(0, 0.27, chestD * 0.5 + 0.04);
+        this.torsoGroup.add(apexCore);
+        this.pulsingNodes.push(apexCore);
+
+        for (const side of [-1, 1]) {
+          const ribPlate = new THREE.Mesh(
+            new THREE.BoxGeometry(0.16, 0.38, 0.28),
+            mats.chitinSpike
+          );
+          ribPlate.position.set(side * 0.21, 0.27, 0.02);
+          ribPlate.rotation.z = side * 0.14;
+          this.torsoGroup.add(ribPlate);
+
+          const grandHorn = new THREE.Mesh(
+            new THREE.ConeGeometry(0.06, 0.44, 7),
+            mats.chitinSpike
+          );
+          grandHorn.position.set(side * 0.13, 0.36, 0.02);
+          grandHorn.rotation.z = -side * 0.52;
+          grandHorn.rotation.x = 0.22;
+          this.headGroup.add(grandHorn);
+
+          const dorsalTendril = new THREE.Mesh(
+            new THREE.ConeGeometry(0.055, 0.52, 6),
+            mats.hiveCoreCrimson
+          );
+          dorsalTendril.position.set(side * 0.22, 0.54, -0.18);
+          dorsalTendril.rotation.x = -0.62;
+          dorsalTendril.rotation.z = -side * 0.35;
+          this.torsoGroup.add(dorsalTendril);
+        }
+        break;
+      }
+    }
+  }
+
+  public reset(): void {
+    this.scaleGroup.rotation.set(0, 0, 0);
+    this.hipsGroup.position.set(0, 0.9, 0);
+    this.hipsGroup.rotation.set(0, 0, 0);
+    this.torsoGroup.rotation.set(0, 0, 0);
+    this.headGroup.rotation.set(0, 0, 0);
+    this.leftArm.rotation.set(0, 0, 0);
+    this.rightArm.rotation.set(0, 0, 0);
+    this.leftLeg.rotation.set(0, 0, 0);
+    this.rightLeg.rotation.set(0, 0, 0);
+    if (this.pulseMaterial) {
+      this.pulseMaterial.emissiveIntensity = 2.2;
+    }
+  }
+
+  public updateAnimation(params: ZombieRigAnimParams): void {
+    const dt = Math.min(0.1, Math.max(0.0001, params.dt));
+    this.clock += dt;
+
+    // Brief death collapse before returning to pool
+    if (params.deathProgress && params.deathProgress > 0) {
+      const t = Math.min(1, params.deathProgress);
+      this.hipsGroup.position.y = THREE.MathUtils.lerp(0.9, 0.22, t);
+      this.hipsGroup.rotation.x = THREE.MathUtils.lerp(0, 1.38, t);
+      return;
+    }
+
+    const speed = THREE.MathUtils.clamp(params.speedNormalized, 0, 1.5);
+    const cadence =
+      this.type === 'runner'
+        ? 15.5
+        : this.type === 'mutant'
+          ? 12.5
+          : this.type === 'tank' || this.spec.isBoss
+            ? 6.8
+            : 7.6;
+
+    this.locoPhase += dt * cadence * (0.25 + 0.75 * speed);
+
+    const strideAmp =
+      (this.type === 'runner' ? 0.85 : this.spec.isBoss ? 0.46 : 0.55) *
+      Math.min(1.15, speed);
+    const lSwing = Math.sin(this.locoPhase) * strideAmp;
+    const rSwing = Math.sin(this.locoPhase + Math.PI) * strideAmp;
+
+    this.leftLeg.rotation.x = -lSwing;
+    this.rightLeg.rotation.x = -rSwing;
+
+    // Shambling lateral limp on walkers; aggressive forward crouch on runners/mutants
+    const shambleTilt =
+      this.type === 'walker'
+        ? Math.sin(this.locoPhase) * 0.11 + 0.07
+        : Math.sin(this.locoPhase) * 0.04;
+    const forwardHunch =
+      this.type === 'runner'
+        ? 0.36
+        : this.type === 'mutant'
+          ? 0.28
+          : this.type === 'walker'
+            ? 0.16
+            : 0.1;
+
+    const hitJolt = params.hitFlash * 0.28;
+    const windup = params.telegraphWindup ?? 0;
+
+    this.hipsGroup.position.y =
+      0.9 + Math.abs(Math.cos(this.locoPhase)) * 0.04 * Math.min(1, speed);
+    this.torsoGroup.rotation.x = forwardHunch - hitJolt - windup * 0.38;
+    this.torsoGroup.rotation.z = shambleTilt;
+    this.headGroup.rotation.x = -forwardHunch * 0.45 + Math.sin(this.clock * 3.1) * 0.06;
+
+    // Arms reach forward shambling, raise high during boss ground-slam windup, and swipe down on attack!
+    if (windup > 0.01) {
+      const raise = Math.sin(windup * Math.PI * 0.5);
+      this.leftArm.rotation.set(-2.55 * raise, 0, -0.25 * raise);
+      this.rightArm.rotation.set(-2.55 * raise, 0, 0.25 * raise);
+    } else if (params.attackProgress > 0.01) {
+      const swing = Math.sin(params.attackProgress * Math.PI);
+      this.leftArm.rotation.set(-1.35 + swing * 1.1, 0.15, -0.1);
+      this.rightArm.rotation.set(-1.65 + swing * 1.45, -0.15, 0.1);
+    } else {
+      const armReach = this.type === 'runner' ? -1.05 : -1.25;
+      const armSway = Math.sin(this.locoPhase) * 0.24 * Math.min(1, speed);
+      this.leftArm.rotation.set(armReach + armSway, 0.08, -0.06);
+      this.rightArm.rotation.set(armReach - armSway, -0.08, 0.06);
+    }
+
+    // Bioluminescent pustule / boss hive-core pulsing
+    if (this.pulsingNodes.length > 0) {
+      const prox = THREE.MathUtils.clamp(params.exploderProximity ?? 0, 0, 1);
+      const pulseFreq = 3.5 + prox * 18.0;
+      const wave = 0.5 + 0.5 * Math.sin(this.clock * pulseFreq);
+      const scaleBoost = 1 + wave * (0.1 + prox * 0.24);
+      for (let i = 0; i < this.pulsingNodes.length; i++) {
+        this.pulsingNodes[i].scale.setScalar(scaleBoost);
+      }
+      if (this.pulseMaterial) {
+        this.pulseMaterial.emissiveIntensity = 1.8 + wave * (1.4 + prox * 3.5);
+      }
+    }
+  }
+}

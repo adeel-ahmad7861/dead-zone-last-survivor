@@ -1,0 +1,27 @@
+# PROGRESS
+- [x] 1. Music (MusicManager, procedural music off)
+- [x] A. Guns: 5 weapons fire/reload/switch/upgrade already implemented and covered by tests; SR-50 scope on right-click and mobile button (renamed ADS -> AIM). Not play-tested in browser.
+- [x] B. Missions: shared map + src/world/MissionThemes.ts (env/sky/light, ground tint, weather, props with collision, ambient sound, lightning). Layout/nodes/spawns shared.
+  - [x] OP-01  [x] OP-02  [x] OP-03  [x] OP-04  [x] OP-05
+  - [x] OP-06  [x] OP-07  [x] OP-08  [x] OP-09  [x] OP-10
+  (unlock chain/objectives unchanged from existing code; not play-tested)
+- [x] C. UI: all 17 screens rebuilt to public/ref (palette #05080A/#E8ECEE/#FF4A3D/#FFB23E, all text/numbers from code, cropped art in public/ui)
+  - [x] 01 Loading screen (real progress bar + tips)
+  - [x] 02 Intro storyboard (6 cropped panels, ~12s, first visit only, Skip/Esc/Space)
+  - [x] 03 Home screen (top tab bar, PLAY CTA, 3 quick cards)
+  - [x] 04 Game Modes (3 tall cards: Survival, Campaign, Boss Rush)
+  - [x] 05 Campaign Mission Select (2x5 grid, themed gradients, lock/done state)
+  - [x] 06 Weapons (showcase, 4 radial stat rings, 5-card bottom strip, workbench upgrades)
+  - [x] 07 Upgrades - Suit (hero centerpiece + 4 surrounding module cards)
+  - [x] 08 Upgrades - Skins (5 portrait cards with lock/equip state)
+  - [x] 09 Missions - Daily (3 vertical cards, progress bar, CLAIM button)
+  - [x] 10 Missions - Achievements (4x3 medal grid with progress rings)
+  - [x] 11 Statistics / Service Record (rank + XP ring + 7 stat tiles)
+  - [x] 12 Settings (2-column icons/sliders/switches, 3 graphics tiles, reset save)
+  - [x] 13 Credits (3 emblem cards: Dead Zone, Three.js, CrazyGames SDK)
+  - [x] 14 Gameplay HUD (top compass, flat vitals, score, ammo panel)
+  - [x] 15 Pause Menu (centered 4-button stack, objective card, key hints)
+  - [x] 16 Mission Complete (framed amber card, icon stat rows, Next Mission / Main Menu)
+  - [x] 17 Game Over / You Died (YOU DIED header, stat list, Revive / Retry / Main Menu)
+- [ ] D. Characters: BLOCKED, no public/models. Procedural rigs kept.
+- [ ] E. Final check: unit tests (25) + build pass; no browser/mobile/perf testing done.

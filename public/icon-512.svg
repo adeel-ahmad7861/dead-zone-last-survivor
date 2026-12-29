@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bgArmor" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#171c26"/>
+      <stop offset="50%" stop-color="#0b0e14"/>
+      <stop offset="100%" stop-color="#05070a"/>
+    </linearGradient>
+
+    <radialGradient id="crimsonCore" cx="50%" cy="44%" r="50%">
+      <stop offset="0%" stop-color="#ff4d4d" stop-opacity="0.45"/>
+      <stop offset="55%" stop-color="#c92a2a" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#0b0d11" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="bevelRim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff6b6b"/>
+      <stop offset="45%" stop-color="#c92a2a"/>
+      <stop offset="100%" stop-color="#5c1111"/>
+    </linearGradient>
+
+    <linearGradient id="helmetArmor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2c3545"/>
+      <stop offset="55%" stop-color="#161b24"/>
+      <stop offset="100%" stop-color="#0a0d12"/>
+    </linearGradient>
+
+    <linearGradient id="visorGlow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ff6b6b"/>
+      <stop offset="50%" stop-color="#ffa94d"/>
+      <stop offset="100%" stop-color="#ff5252"/>
+    </linearGradient>
+
+    <pattern id="hazardStripes" width="24" height="24" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+      <rect width="12" height="24" fill="#f08c00" fill-opacity="0.85"/>
+      <rect x="12" width="12" height="24" fill="#10131a"/>
+    </pattern>
+
+    <clipPath id="bottomHazardClip">
+      <rect x="86" y="424" width="340" height="18" rx="4"/>
+    </clipPath>
+
+    <mask id="coverBioMask">
+      <rect width="512" height="512" fill="#ffffff"/>
+      <circle cx="256" cy="144" r="34" fill="#000000"/>
+      <circle cx="176" cy="282" r="34" fill="#000000"/>
+      <circle cx="336" cy="282" r="34" fill="#000000"/>
+      <circle cx="256" cy="236" r="28" fill="#000000"/>
+    </mask>
+  </defs>
+
+  <!-- Rounded Square App Icon Base -->
+  <rect x="12" y="12" width="488" height="488" rx="88" fill="url(#bgArmor)" stroke="url(#bevelRim)" stroke-width="12"/>
+  <rect x="28" y="28" width="456" height="456" rx="74" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="2"/>
+
+  <!-- Crimson Quarantine Backlight -->
+  <rect x="24" y="24" width="464" height="464" rx="76" fill="url(#crimsonCore)"/>
+
+  <!-- Tactical Radar Ring & Crosshair Ticks -->
+  <circle cx="256" cy="226" r="168" fill="none" stroke="#c92a2a" stroke-opacity="0.38" stroke-width="2.5" stroke-dasharray="18 10"/>
+  <circle cx="256" cy="226" r="138" fill="none" stroke="#ffa94d" stroke-opacity="0.25" stroke-width="1.5"/>
+  <g stroke="#ffa94d" stroke-opacity="0.7" stroke-width="4" stroke-linecap="round">
+    <line x1="256" y1="46" x2="256" y2="74"/>
+    <line x1="76" y1="226" x2="104" y2="226"/>
+    <line x1="408" y1="226" x2="436" y2="226"/>
+  </g>
+
+  <!-- Glowing Biohazard Crest Behind Survivor Helmet -->
+  <g mask="url(#coverBioMask)" opacity="0.88">
+    <circle cx="256" cy="168" r="60" fill="#e03131"/>
+    <circle cx="196" cy="270" r="60" fill="#c92a2a"/>
+    <circle cx="316" cy="270" r="60" fill="#c92a2a"/>
+  </g>
+
+  <!-- Armored Last Survivor Tactical Helmet & Respirator Silhouette -->
+  <g>
+    <!-- Helmet Dome & Ear Shrouds -->
+    <path d="M 168 214 C 168 146, 344 146, 344 214 L 354 256 L 334 304 L 296 338 L 216 338 L 178 304 L 158 256 Z"
+          fill="url(#helmetArmor)" stroke="#49566b" stroke-width="3.5" stroke-linejoin="round"/>
+    <!-- Forehead Armor Ridge -->
+    <path d="M 192 184 L 320 184 L 308 208 L 204 208 Z" fill="#232b38" stroke="#ff6b6b" stroke-opacity="0.45" stroke-width="1.5"/>
+
+    <!-- Glowing Tactical HUD Visor -->
+    <path d="M 184 220 L 328 220 L 316 254 L 272 260 L 256 248 L 240 260 L 196 254 Z"
+          fill="url(#visorGlow)" stroke="#ffffff" stroke-opacity="0.65" stroke-width="2"/>
+    <!-- Visor Targeting Reticle -->
+    <circle cx="288" cy="237" r="9" fill="none" stroke="#0b0d11" stroke-opacity="0.7" stroke-width="2"/>
+    <circle cx="288" cy="237" r="2.5" fill="#ffffff"/>
+
+    <!-- Twin-Canister Bio-Respirator Mask -->
+    <path d="M 220 264 L 292 264 L 304 316 L 276 346 L 236 346 L 208 316 Z"
+          fill="#11151d" stroke="#3b4659" stroke-width="3"/>
+    <!-- Left & Right Filter Canisters -->
+    <circle cx="184" cy="304" r="26" fill="#181e29" stroke="#ffa94d" stroke-opacity="0.65" stroke-width="3"/>
+    <circle cx="184" cy="304" r="13" fill="#0b0d11" stroke="#49566b" stroke-width="2"/>
+    <circle cx="328" cy="304" r="26" fill="#181e29" stroke="#ffa94d" stroke-opacity="0.65" stroke-width="3"/>
+    <circle cx="328" cy="304" r="13" fill="#0b0d11" stroke="#49566b" stroke-width="2"/>
+    <!-- Center Respirator Grille -->
+    <g stroke="#ffa94d" stroke-opacity="0.75" stroke-width="3" stroke-linecap="round">
+      <line x1="242" y1="292" x2="270" y2="292"/>
+      <line x1="238" y1="306" x2="274" y2="306"/>
+      <line x1="242" y1="320" x2="270" y2="320"/>
+    </g>
+  </g>
+
+  <!-- Floating Glowing Embers -->
+  <g fill="#ffa94d">
+    <circle cx="112" cy="148" r="3.5"/>
+    <circle cx="396" cy="136" r="4" fill="#ff6b6b"/>
+    <circle cx="128" cy="336" r="2.8" fill="#ff6b6b"/>
+    <circle cx="388" cy="322" r="3.2"/>
+    <circle cx="352" cy="102" r="2.4"/>
+  </g>
+
+  <!-- Bold Title Banner Plate -->
+  <rect x="64" y="356" width="384" height="88" rx="14" fill="#090c10" fill-opacity="0.92" stroke="#c92a2a" stroke-opacity="0.75" stroke-width="2.5"/>
+  <text x="256" y="394" text-anchor="middle" fill="#f1f5f9" font-family="Impact, 'Arial Black', sans-serif" font-size="38" font-weight="900" letter-spacing="5">DEAD ZONE</text>
+  <text x="256" y="416" text-anchor="middle" fill="#ffa94d" font-family="'Trebuchet MS', Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="6">LAST SURVIVOR</text>
+
+  <!-- Hazard Chevron Bar -->
+  <g clip-path="url(#bottomHazardClip)">
+    <rect x="86" y="424" width="340" height="18" fill="url(#hazardStripes)"/>
+  </g>
+</svg>
