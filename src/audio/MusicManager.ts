@@ -1,12 +1,12 @@
 export type MusicTrack = 'menu' | 'explore' | 'combat' | 'boss' | 'victory' | 'death';
 
 const FILES: Record<MusicTrack, string> = {
-  menu: '/audio/music/menu1.mp3',
-  explore: '/audio/music/explore.mp3',
-  combat: '/audio/music/combat.mp3',
-  boss: '/audio/music/boss.mp3',
-  victory: '/audio/music/victory.mp3',
-  death: '/audio/music/death.mp3',
+  menu: './audio/music/menu1.mp3',
+  explore: './audio/music/explore.mp3',
+  combat: './audio/music/combat.mp3',
+  boss: './audio/music/boss.mp3',
+  victory: './audio/music/victory.mp3',
+  death: './audio/music/death.mp3',
 };
 
 const LOOPING: ReadonlySet<MusicTrack> = new Set(['menu', 'explore', 'combat', 'boss']);

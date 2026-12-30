@@ -76,12 +76,12 @@ class ModelCacheImpl {
     if (!this.mixamoPromise) {
       this.mixamoPromise = (async () => {
         const [charGrp, idleGrp, walkGrp, runGrp, atkGrp, deathGrp] = await Promise.all([
-          this.loadFbx('/models/mixamo/character.fbx'),
-          this.loadFbx('/models/mixamo/zombie_idle.fbx'),
-          this.loadFbx('/models/mixamo/zombie_walk.fbx'),
-          this.loadFbx('/models/mixamo/zombie_run.fbx'),
-          this.loadFbx('/models/mixamo/zombie_attack.fbx'),
-          this.loadFbx('/models/mixamo/zombie_death.fbx'),
+          this.loadFbx('./models/mixamo/character.fbx'),
+          this.loadFbx('./models/mixamo/zombie_idle.fbx'),
+          this.loadFbx('./models/mixamo/zombie_walk.fbx'),
+          this.loadFbx('./models/mixamo/zombie_run.fbx'),
+          this.loadFbx('./models/mixamo/zombie_attack.fbx'),
+          this.loadFbx('./models/mixamo/zombie_death.fbx'),
         ]);
         if (!charGrp) return null;
         charGrp.updateMatrixWorld(true);

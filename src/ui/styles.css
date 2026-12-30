@@ -2063,19 +2063,19 @@
   padding: clamp(20px, 4vh, 42px) clamp(20px, 5vw, 60px);
   background:
     linear-gradient(180deg, rgba(5,8,10,0) 64%, rgba(5,8,10,0.92) 82%, #05080A 95%),
-    url('/ui/loading_bg.png') center top / cover no-repeat,
+    url('../ui/loading_bg.png') center top / cover no-repeat,
     #05080A;
 }
 .dz-menu-shell {
   background:
     linear-gradient(180deg, rgba(5,8,10,0.86) 0%, rgba(5,8,10,0.9) 100%),
-    url('/ui/home_bg.png') center 76px / cover no-repeat,
+    url('../ui/home_bg.png') center 76px / cover no-repeat,
     #05080A;
 }
 .dz-menu-shell.is-home {
   background:
     linear-gradient(180deg, rgba(5,8,10,0) 60%, rgba(5,8,10,0.88) 84%, #05080A 96%),
-    url('/ui/home_bg.png') center 76px / cover no-repeat,
+    url('../ui/home_bg.png') center 76px / cover no-repeat,
     #05080A;
 }
 .dz-profile-strip { gap: 12px; padding: 6px 20px 6px 14px; }

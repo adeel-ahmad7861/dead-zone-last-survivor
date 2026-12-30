@@ -1,5 +1,5 @@
 const SEEN_KEY = 'deadzone.introSeen.v3';
-const INTRO_VIDEO_URL = '/video/intro.mp4';
+const INTRO_VIDEO_URL = './video/intro.mp4';
 
 export interface IntroOptions {
   /** Force playback even if already seen in localStorage (used by Replay Intro). */

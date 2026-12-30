@@ -532,7 +532,7 @@ export class UIManager {
     r.weaponName.textContent = state.weaponName;
     if (r.weaponIcon.dataset.weapon !== state.activeWeapon) {
       r.weaponIcon.dataset.weapon = state.activeWeapon;
-      r.weaponIcon.innerHTML = `<img class="dz-hud-gun-img" src="/ui/gun_${state.activeWeapon}.png" alt="" />`;
+      r.weaponIcon.innerHTML = `<img class="dz-hud-gun-img" src="./ui/gun_${state.activeWeapon}.png" alt="" />`;
     }
 
     r.ammoMag.textContent = String(state.magAmmo);
@@ -1335,15 +1335,15 @@ export class UIManager {
           <div class="dz-home-cards">
             <button type="button" class="dz-home-card" data-panel="missions">
               ${unclaimedDaily > 0 ? '<i class="dz-card-dot"></i>' : ''}
-              <div class="dz-home-card-art" style="background-image:url(/ui/home_daily.png)"></div>
+              <div class="dz-home-card-art" style="background-image:url(./ui/home_daily.png)"></div>
               <div class="dz-home-card-label">DAILY REWARD</div>
             </button>
             <button type="button" class="dz-home-card" data-panel="modes">
-              <div class="dz-home-card-art" style="background-image:url(/ui/home_mission.png)"></div>
+              <div class="dz-home-card-art" style="background-image:url(./ui/home_mission.png)"></div>
               <div class="dz-home-card-label"><small>NEXT MISSION</small>${escapeHtml(nextMissionTitle.toUpperCase())}</div>
             </button>
             <button type="button" class="dz-home-card" data-panel="weapons">
-              <div class="dz-home-card-art" style="background-image:url(/ui/home_armory.png)"></div>
+              <div class="dz-home-card-art" style="background-image:url(./ui/home_armory.png)"></div>
               <div class="dz-home-card-label">ARMORY<small>${escapeHtml(weaponName.toUpperCase())}</small></div>
             </button>
           </div>
@@ -1427,7 +1427,7 @@ export class UIManager {
       action: string,
     ): string => `
       <button type="button" class="dz-mode-card dz-mode-card--${cls} ${selectedMode === mode ? 'is-selected' : ''}" ${action}>
-        <div class="dz-mode-art" style="background-image:url(/ui/mode_${cls}.png)"></div>
+        <div class="dz-mode-art" style="background-image:url(./ui/mode_${cls}.png)"></div>
         <div class="dz-mode-emblem">${icon}</div>
         <h3>${title}</h3><i class="dz-mode-rule"></i>
         <p>${line1}<br>${line2}</p>
@@ -1457,7 +1457,7 @@ export class UIManager {
         const done = m.completed ? '<span class="dz-camp-done">&#10003;</span>' : '';
         return `
           <button type="button" class="dz-camp-card ${m.unlocked ? 'is-open' : 'is-locked'} ${m.completed ? 'is-done' : ''}" ${m.unlocked ? `data-launch-campaign="${m.id}"` : 'disabled'} title="${escapeHtml(m.objectiveSummary)}">
-            <div class="dz-camp-art" style="background-image:url(/ui/camp_${num}.png)"></div>
+            <div class="dz-camp-art" style="background-image:url(./ui/camp_${num}.png)"></div>
             <div class="dz-camp-head"><b>${num}</b><span>${escapeHtml(m.title.toUpperCase())}</span></div>
             <div class="dz-camp-foot">
               <span class="dz-camp-obj">${escapeHtml(m.objectiveSummary)}</span>
@@ -1642,7 +1642,7 @@ export class UIManager {
         (w) => `
         <button type="button" class="dz-wp-card ${w.id === active.id ? 'is-active' : ''}" data-inspect-weapon="${w.id}">
           ${w.equipped ? '<i class="dz-wp-check">&#10003;</i>' : ''}
-          <div class="dz-wp-card-art"><img class="dz-wp-thumb" src="/ui/gun_${w.id}.png" alt="${escapeHtml(w.name)}" /></div>
+          <div class="dz-wp-card-art"><img class="dz-wp-thumb" src="./ui/gun_${w.id}.png" alt="${escapeHtml(w.name)}" /></div>
           <span class="dz-wp-card-name">${escapeHtml(w.name)}</span>
           <span class="dz-wp-card-price">${w.unlocked ? (w.equipped ? 'EQUIPPED' : 'OWNED') : `<span class="dz-coin">₵</span> ${w.unlockCost.toLocaleString()}`}</span>
         </button>`,
@@ -1653,7 +1653,7 @@ export class UIManager {
       <div class="dz-wp-stage">
         <div class="dz-wp-show">
           <div class="dz-wp-hero-wrap">
-            <img class="dz-wp-hero-img" src="/ui/gun_${active.id}.png" alt="${escapeHtml(active.name)}" />
+            <img class="dz-wp-hero-img" src="./ui/gun_${active.id}.png" alt="${escapeHtml(active.name)}" />
           </div>
           <h3>${escapeHtml(active.name.toUpperCase())}</h3>
           <small>${escapeHtml(active.category)} • ${escapeHtml(active.description)}</small>
@@ -1699,7 +1699,7 @@ export class UIManager {
             : `<button type="button" class="dz-suit-buy" data-upgrade-suit="${u.stat}" ${canBuy ? '' : 'disabled'}><span class="dz-coin">₵</span> ${u.cost.toLocaleString()}</button>`;
         return `
           <div class="dz-suit-card dz-suit-card--${art.cls} dz-suit-${art.pos}">
-            <div class="dz-suit-icon" style="background-image:url(/ui/${art.img}.png)"></div>
+            <div class="dz-suit-icon" style="background-image:url(./ui/${art.img}.png)"></div>
             <div class="dz-suit-info">
               <h4>${escapeHtml(u.name.toUpperCase())} <em>${escapeHtml(u.currentValueLabel)}</em></h4>
               <p>${escapeHtml(u.description)}</p>
@@ -1728,7 +1728,7 @@ export class UIManager {
         return `
           <button type="button" class="dz-skin-card ${skin.equipped ? 'is-equipped' : ''} ${skin.unlocked ? '' : 'is-locked'}" ${attr} title="${escapeHtml(skin.description)}">
             ${skin.equipped ? '<i class="dz-wp-check">&#10003;</i>' : ''}
-            <div class="dz-skin-art" style="background-image:url(/ui/skin_${skin.id}.png), linear-gradient(135deg, ${skin.primaryColor} 0%, ${skin.armorColor} 60%, ${skin.accentColor} 100%)"></div>
+            <div class="dz-skin-art" style="background-image:url(./ui/skin_${skin.id}.png), linear-gradient(135deg, ${skin.primaryColor} 0%, ${skin.armorColor} 60%, ${skin.accentColor} 100%)"></div>
             <div class="dz-skin-name">${escapeHtml(skin.name.toUpperCase())}</div>
             ${foot}
           </button>`;
@@ -1743,7 +1743,7 @@ export class UIManager {
       </div>
       ${
         this.upgradesTab === 'suit'
-          ? `<div class="dz-suit-stage"><div class="dz-suit-hero" style="background-image:url(/ui/suit_hero.png)"></div>${suitCards}</div>`
+          ? `<div class="dz-suit-stage"><div class="dz-suit-hero" style="background-image:url(./ui/suit_hero.png)"></div>${suitCards}</div>`
           : `<div class="dz-skin-grid">${skinCards}</div>`
       }
       ${this.backButton('home')}
@@ -1773,7 +1773,7 @@ export class UIManager {
           return `
             <div class="dz-daily-card ${ready ? 'is-ready' : ''} ${d.claimed ? 'is-claimed' : ''}">
               <h3>${escapeHtml(d.title.toUpperCase())}</h3>
-              <div class="dz-daily-art" style="background-image:url(/ui/${dailyArt[i % 3]}.png)"></div>
+              <div class="dz-daily-art" style="background-image:url(./ui/${dailyArt[i % 3]}.png)"></div>
               <p class="dz-daily-desc">${escapeHtml(d.description)}</p>
               <div class="dz-daily-prog"><span>PROGRESS</span><span class="dz-mono">${Math.min(d.progress, d.target)} / ${d.target}</span></div>
               <div class="dz-daily-bar"><i style="width:${pct.toFixed(1)}%"></i></div>

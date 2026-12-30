@@ -444,12 +444,12 @@ export class BattleRoyaleExpansion {
       rotY: number;
       tiltZ: number;
     }[] = [
-      { url: '/models/wreck_patrol.glb', x: 11, z: -26, rotY: 0.42, tiltZ: 0.06 },
-      { url: '/models/wreck_fastback.glb', x: -12, z: -38, rotY: -0.78, tiltZ: -0.05 },
-      { url: '/models/wreck_patrol.glb', x: -58, z: -56, rotY: 1.15, tiltZ: 0.04 },
-      { url: '/models/wreck_fastback.glb', x: 86, z: 88, rotY: 1.48, tiltZ: -0.04 },
-      { url: '/models/wreck_patrol.glb', x: -72, z: 74, rotY: 2.3, tiltZ: 0.07 },
-      { url: '/models/wreck_fastback.glb', x: 56, z: -62, rotY: -1.1, tiltZ: -0.06 },
+      { url: './models/wreck_patrol.glb', x: 11, z: -26, rotY: 0.42, tiltZ: 0.06 },
+      { url: './models/wreck_fastback.glb', x: -12, z: -38, rotY: -0.78, tiltZ: -0.05 },
+      { url: './models/wreck_patrol.glb', x: -58, z: -56, rotY: 1.15, tiltZ: 0.04 },
+      { url: './models/wreck_fastback.glb', x: 86, z: 88, rotY: 1.48, tiltZ: -0.04 },
+      { url: './models/wreck_patrol.glb', x: -72, z: 74, rotY: 2.3, tiltZ: 0.07 },
+      { url: './models/wreck_fastback.glb', x: 56, z: -62, rotY: -1.1, tiltZ: -0.06 },
     ];
 
     // Reserve exact static cover colliders immediately (before async GLB finishes)

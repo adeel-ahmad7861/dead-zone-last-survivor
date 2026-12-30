@@ -270,7 +270,7 @@ export class ZombieRig {
       this.loadMixamoZombie();
       return;
     }
-    const url = this.type === 'boss_zero' ? '/models/dragon.glb' : '/models/demon_king.glb';
+    const url = this.type === 'boss_zero' ? './models/dragon.glb' : './models/demon_king.glb';
     const targetH = this.type === 'boss_zero' ? 2.6 : 2.15;
     void ModelCache.load(url).then((entry) => {
       if (!entry) return;
