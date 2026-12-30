@@ -3,3 +3,5 @@ dist/
 assets_source/
 aero-car-sim/
 .DS_Store
+*.zip
+crazygames-upload/

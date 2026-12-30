@@ -181,6 +181,10 @@ export class AbandonedCityMap {
     this.expansion?.setLowQuality(isLow);
   }
 
+  public loadGameplayModels(): void {
+    this.expansion?.loadWreckedCarVisuals();
+  }
+
   // ---------------------------------------------------------------------------
   // 1. Streets, Wet Asphalt Crossroads, Sidewalks & Central Plaza
   // ---------------------------------------------------------------------------

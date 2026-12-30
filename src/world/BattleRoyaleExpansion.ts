@@ -57,7 +57,22 @@ export class BattleRoyaleExpansion {
   public readonly group = new THREE.Group();
   private grassMesh: THREE.InstancedMesh | null = null;
   private debrisMesh: THREE.InstancedMesh | null = null;
+  private carsLoaded = false;
   private disposed = false;
+  private readonly carPlacements: {
+    url: string;
+    x: number;
+    z: number;
+    rotY: number;
+    tiltZ: number;
+  }[] = [
+    { url: './models/wreck_patrol.glb', x: 11, z: -26, rotY: 0.42, tiltZ: 0.06 },
+    { url: './models/wreck_fastback.glb', x: -12, z: -38, rotY: -0.78, tiltZ: -0.05 },
+    { url: './models/wreck_patrol.glb', x: -58, z: -56, rotY: 1.15, tiltZ: 0.04 },
+    { url: './models/wreck_fastback.glb', x: 86, z: 88, rotY: 1.48, tiltZ: -0.04 },
+    { url: './models/wreck_patrol.glb', x: -72, z: 74, rotY: 2.3, tiltZ: 0.07 },
+    { url: './models/wreck_fastback.glb', x: 56, z: -62, rotY: -1.1, tiltZ: -0.06 },
+  ];
 
   constructor(
     private readonly forge: PBRTextureForge,
@@ -433,35 +448,22 @@ export class BattleRoyaleExpansion {
   }
 
   /**
-   * Loads the two compressed wrecked cars with brand logos/plates stripped
-   * and places them as tactical static cover across the 250x250m map.
+   * Reserves static cover colliders immediately; call loadWreckedCarVisuals() after gameplayStart
+   * to keep initial download size under CrazyGames' 20 MB mobile threshold.
    */
   private placeWreckedCarCover(): void {
-    const placements: {
-      url: string;
-      x: number;
-      z: number;
-      rotY: number;
-      tiltZ: number;
-    }[] = [
-      { url: './models/wreck_patrol.glb', x: 11, z: -26, rotY: 0.42, tiltZ: 0.06 },
-      { url: './models/wreck_fastback.glb', x: -12, z: -38, rotY: -0.78, tiltZ: -0.05 },
-      { url: './models/wreck_patrol.glb', x: -58, z: -56, rotY: 1.15, tiltZ: 0.04 },
-      { url: './models/wreck_fastback.glb', x: 86, z: 88, rotY: 1.48, tiltZ: -0.04 },
-      { url: './models/wreck_patrol.glb', x: -72, z: 74, rotY: 2.3, tiltZ: 0.07 },
-      { url: './models/wreck_fastback.glb', x: 56, z: -62, rotY: -1.1, tiltZ: -0.06 },
-    ];
-
-    // Reserve exact static cover colliders immediately (before async GLB finishes)
-    for (const p of placements) {
+    for (const p of this.carPlacements) {
       const swapped = Math.abs(Math.sin(p.rotY)) > 0.7;
       const w = swapped ? 2.1 : 4.5;
       const d = swapped ? 4.5 : 2.1;
       this.api.addBoxColliderOnly(p.x, 0.85, p.z, w, 1.7, d, true, true);
     }
+  }
 
-    // Async load & mount de-badged wrecked GLBs
-    for (const p of placements) {
+  public loadWreckedCarVisuals(): void {
+    if (this.carsLoaded || this.disposed) return;
+    this.carsLoaded = true;
+    for (const p of this.carPlacements) {
       void ModelCache.load(p.url).then((entry) => {
         if (!entry || this.disposed) return;
         const car = ModelCache.instantiate(entry, 1.55, {

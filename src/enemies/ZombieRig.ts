@@ -231,6 +231,7 @@ export class ZombieRig {
 
   // Optional GLB boss replacement (Dragon / Demon King)
   private glbGroup: THREE.Group | null = null;
+  private modelLoadStarted = false;
   private glbMixer: THREE.AnimationMixer | null = null;
   private glbActions = new Map<string, THREE.AnimationAction>();
   private glbActiveClip: string | null = null;
@@ -258,6 +259,11 @@ export class ZombieRig {
     this.root.add(this.scaleGroup);
 
     this.buildArchetypeMesh();
+  }
+
+  public ensureModelLoaded(): void {
+    if (this.modelLoadStarted) return;
+    this.modelLoadStarted = true;
     this.loadBossGLBIfApplicable();
   }
 
@@ -808,6 +814,7 @@ export class ZombieRig {
   }
 
   public reset(): void {
+    this.ensureModelLoaded();
     this.scaleGroup.rotation.set(0, 0, 0);
     this.scaleGroup.position.set(0, 0, 0);
     this.visualElevation = 0;

@@ -37,15 +37,14 @@ export class MusicManager {
   private muted = false;
 
   constructor() {
-    // Preload all tracks so victory/death/menu start with zero fetch delay
+    // Only preload menu music upfront to keep CrazyGames initial download under 20 MB;
+    // victory/death tracks load lazily when needed.
     if (typeof Audio !== 'undefined') {
-      (Object.keys(FILES) as MusicTrack[]).forEach((track) => {
-        const el = new Audio(FILES[track]);
-        el.preload = 'auto';
-        el.loop = LOOPING.has(track);
-        el.load();
-        this.pool.set(track, el);
-      });
+      const el = new Audio(FILES.menu);
+      el.preload = 'auto';
+      el.loop = true;
+      el.load();
+      this.pool.set('menu', el);
     }
 
     const unlock = (): void => {
@@ -71,6 +70,19 @@ export class MusicManager {
     if (this.current === track) return;
     this.current = track;
     this.start(track, immediate || INSTANT_TRACKS.has(track));
+  }
+
+  /** Lazily preload result-screen stingers once gameplay has started. */
+  public preloadResultTracks(): void {
+    if (typeof Audio === 'undefined') return;
+    for (const track of ['victory', 'death'] as const) {
+      if (this.pool.has(track)) continue;
+      const el = new Audio(FILES[track]);
+      el.preload = 'auto';
+      el.loop = false;
+      el.load();
+      this.pool.set(track, el);
+    }
   }
 
   /** Force-start the current (or given) track immediately at full volume (e.g. right after intro ends). */

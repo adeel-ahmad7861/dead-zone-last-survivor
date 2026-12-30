@@ -432,6 +432,9 @@ export class GameApp {
       this.input.requestPointerLock();
     }
     this.crazyGames.gameplayStart();
+    // Stream heavy 3D cover & result audio after gameplayStart() for minimal initial download size
+    this.cityMap.loadGameplayModels();
+    this.music.preloadResultTracks();
   }
 
   private pauseGameplay(): void {
@@ -450,6 +453,9 @@ export class GameApp {
       this.input.requestPointerLock();
     }
     this.crazyGames.gameplayStart();
+    // Stream heavy 3D cover & result audio after gameplayStart() for minimal initial download size
+    this.cityMap.loadGameplayModels();
+    this.music.preloadResultTracks();
   }
 
   private handleRunEnded(victory: boolean): void {
